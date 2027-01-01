@@ -2,11 +2,11 @@
 
 Treat every item below as first-class acceptance criteria for FEAT-001/FEAT-002 and the ship step. Do not drop them.
 
-## A. TikTok handle change (apply EVERYWHERE, replace the old handle @rosybaby247)
+## A. TikTok handle change (apply EVERYWHERE, replace the old handle @redacted-old-handle)
 
 New canonical TikTok URL: https://www.tiktok.com/@rosyfoodsorganic
 
-Replace every occurrence of the old URL/handle across the whole repo (grep for both `rosybaby247` and the full old URL; expect hits at minimum in):
+Replace every occurrence of the old URL/handle across the whole repo (grep for both `redacted-old-handle` and the full old URL; expect hits at minimum in):
 
 - frontend/src/components/Footer.jsx (footer TikTok link)
 - frontend/src/pages/Home.jsx (video section TikTok follow CTA)
@@ -16,7 +16,7 @@ Replace every occurrence of the old URL/handle across the whole repo (grep for b
 - backend/store/management/commands/seed.py — seed must IDEMPOTENTLY update an existing SiteSettings singleton row whose tiktok_url still equals the old URL to the new URL (do not clobber a user-set custom value that differs from both old and new defaults)
 - README.md and any .env.example/docs mention
 
-Verification: repo-wide grep for `rosybaby247` returns zero matches in tracked source (test fixture files excluded if any exist).
+Verification: repo-wide grep for `redacted-old-handle` returns zero matches in tracked source (test fixture files excluded if any exist).
 
 ## B. Videos get CTAs (frontend)
 

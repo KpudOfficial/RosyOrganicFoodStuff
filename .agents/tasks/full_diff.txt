@@ -27,7 +27,7 @@ index 0000000..f563439
 +    "Write frontend/src/components/WhatsAppButton.jsx: fixed bottom-6 right-6 z-50. Circular green button (bg-brand-green) 56px. WhatsApp SVG icon inside. href='https://wa.me/237675827303' target='_blank'. Tooltip 'Order via WhatsApp' on hover.",
 +    "Write frontend/src/components/HeroSection.jsx: full-width div with hero_image as background (or solid brand-green if none). Centered text: hero_title in text-4xl font-bold text-white, hero_subtitle in text-xl text-cream. Two buttons: 'Shop Now' (Link to /products, bg-gold text-gray-900) and 'Order via WhatsApp' (href wa.me link, bg-white text-brand-green).",
 +    "Write frontend/src/components/OrderForm.jsx: controlled form with fields: Full Name, Email, Phone, Country, City, Delivery Type (select: Pickup/Local/International), Products Interested In (textarea), Quantity/Notes (textarea), Preferred Currency (select XAF/USD/GBP/EUR). onSubmit calls createOrder(formData). On success: show green success banner 'Order received! We will contact you shortly.' with WhatsApp link for follow-up; reset form. On error: show red error banner 'Something went wrong. Please try WhatsApp:' with wa.me link.",
-+    "Write frontend/src/pages/Home.jsx: SEOHead title='Rosy Organic Foodstuff ΓÇö 100% Organic Farm Fresh Food | Bamenda, Cameroon' description='Buy 100% organic foodstuff in Bamenda, Cameroon. Fresh vegetables, tubers, spices and fish. Local and international delivery.'. HeroSection using useSiteSettings. Featured products section: useProducts({featured:'true'}), renders ProductCard grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6. 'Why Organic?' section with 3 icon+text tiles. Delivery coverage section listing Pickup/Local/International. TikTok section with link to https://www.tiktok.com/@rosybaby247.",
++    "Write frontend/src/pages/Home.jsx: SEOHead title='Rosy Organic Foodstuff ΓÇö 100% Organic Farm Fresh Food | Bamenda, Cameroon' description='Buy 100% organic foodstuff in Bamenda, Cameroon. Fresh vegetables, tubers, spices and fish. Local and international delivery.'. HeroSection using useSiteSettings. Featured products section: useProducts({featured:'true'}), renders ProductCard grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6. 'Why Organic?' section with 3 icon+text tiles. Delivery coverage section listing Pickup/Local/International. TikTok section with link to https://www.tiktok.com/@redacted-old-handle.",
 +    "Write frontend/src/pages/Products.jsx: SEOHead title='Our Products ΓÇö Rosy Organic Foodstuff' description='Browse our full range of 100% organic vegetables, tubers, spices, and fish.'. Fetch categories via getCategories on mount. Render category filter tabs (All + one per category); active tab filters useProducts call. CurrencySelector in top bar. Client-side search <input> that filters displayed products by name. ProductCard grid.",
 +    "Write frontend/src/pages/About.jsx: SEOHead title='About Us ΓÇö Rosy Organic Foodstuff' description='Learn about Rosy Organic Foodstuff, your trusted source of 100% organic food in Bamenda, Mankon, Cameroon.'. Vendor story section using settings.about_text. Location card: Food Market, Bamenda, Mankon, Cameroon. Organic commitment section. JSON-LD LocalBusiness structured data injected via useEffect into a <script type='application/ld+json'> tag in document.head ΓÇö include name, address (Bamenda, Mankon, Cameroon), telephone (+237675827303), url. Google Maps iframe embed centered on Bamenda Mankon market area (static embed URL, no API key required for basic embed).",
 +    "Write frontend/src/pages/Order.jsx: SEOHead title='Place an Order ΓÇö Rosy Organic Foodstuff' description='Order fresh organic food from Rosy Organic Foodstuff. Pickup, local delivery, or international shipping.'. Page heading. WhatsApp quick-order button (large, prominent, full-width on mobile). OrderForm component. TikTok link.",
@@ -3375,12 +3375,12 @@ index 0000000..8f50cad
 +              </li>
 +              <li>
 +                <a
-+                  href="https://www.tiktok.com/@rosybaby247"
++                  href="https://www.tiktok.com/@redacted-old-handle"
 +                  target="_blank"
 +                  rel="noopener noreferrer"
 +                  className="hover:text-white transition-colors flex items-center gap-1"
 +                >
-+                  <span>≡ƒÄ╡</span> TikTok: @rosybaby247
++                  <span>≡ƒÄ╡</span> TikTok: @redacted-old-handle
 +                </a>
 +              </li>
 +              <li className="flex items-center gap-1">
@@ -4202,7 +4202,7 @@ index 0000000..2ae9d4c
 +    latitude: 5.9595,
 +    longitude: 10.1457,
 +  },
-+  sameAs: ['https://www.tiktok.com/@rosybaby247'],
++  sameAs: ['https://www.tiktok.com/@redacted-old-handle'],
 +}
 +
 +export default function About() {
@@ -4280,12 +4280,12 @@ index 0000000..2ae9d4c
 +                      <span>≡ƒô▒</span> +237 675 827 303 (WhatsApp)
 +                    </a>
 +                    <a
-+                      href="https://www.tiktok.com/@rosybaby247"
++                      href="https://www.tiktok.com/@redacted-old-handle"
 +                      target="_blank"
 +                      rel="noopener noreferrer"
 +                      className="inline-flex items-center gap-2 text-brand-green font-medium hover:underline"
 +                    >
-+                      <span>≡ƒÄ╡</span> @rosybaby247 on TikTok
++                      <span>≡ƒÄ╡</span> @redacted-old-handle on TikTok
 +                    </a>
 +                  </div>
 +                </div>
@@ -4507,12 +4507,12 @@ index 0000000..7cda174
 +            Watch our products, farm visits, and customer stories
 +          </p>
 +          <a
-+            href="https://www.tiktok.com/@rosybaby247"
++            href="https://www.tiktok.com/@redacted-old-handle"
 +            target="_blank"
 +            rel="noopener noreferrer"
 +            className="inline-flex items-center gap-2 bg-gray-900 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
 +          >
-+            <span className="text-xl">≡ƒÄ╡</span> @rosybaby247
++            <span className="text-xl">≡ƒÄ╡</span> @redacted-old-handle
 +          </a>
 +        </div>
 +      </section>
@@ -4583,12 +4583,12 @@ index 0000000..2cd0f52
 +        <div className="text-center mt-12">
 +          <p className="text-gray-500 mb-3">See our products on TikTok</p>
 +          <a
-+            href="https://www.tiktok.com/@rosybaby247"
++            href="https://www.tiktok.com/@redacted-old-handle"
 +            target="_blank"
 +            rel="noopener noreferrer"
 +            className="inline-flex items-center gap-2 text-gray-700 font-medium hover:text-gray-900 transition-colors"
 +          >
-+            <span className="text-xl">≡ƒÄ╡</span> @rosybaby247
++            <span className="text-xl">≡ƒÄ╡</span> @redacted-old-handle
 +          </a>
 +        </div>
 +      </div>

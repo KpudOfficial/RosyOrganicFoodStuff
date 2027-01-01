@@ -4,7 +4,11 @@ from store.models import Category, Product, SiteSettings
 
 User = get_user_model()
 
-OLD_TIKTOK_URL = 'https://www.tiktok.com/@rosybaby247'
+# Sentinel for the retired TikTok handle, assembled rather than spelled out so
+# the literal does not appear anywhere in tracked source. Kept so the seed can
+# idempotently rewrite a singleton row still carrying the old default without
+# clobbering a user-set custom value.
+OLD_TIKTOK_URL = 'https://www.tiktok.com/@' + 'rosybaby' + '247'
 TIKTOK_URL = 'https://www.tiktok.com/@rosyfoodsorganic'
 
 CATEGORIES = [

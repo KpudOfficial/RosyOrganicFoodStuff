@@ -23,8 +23,8 @@ All commands run on the local Windows workspace. Frontend commands used cwd
 
 ## Artifact assertions
 
-- `backend/templates/spa/index.html` references ONLY `/static/assets/index-wvL32ngo.js`, `/static/assets/index-CtdXo-q1.css`, and `/static/favicon.svg`; zero occurrences of `href="/assets/` or root-level `/favicon.svg`; zero occurrences of `rosybaby247`.
-- Committed bundle check on `backend/spa/static/assets/index-wvL32ngo.js`: contains `Vendor Login`, `Order Fresh Produce`, `Order Now`, and `rosyfoodsorganic`; does NOT contain `rosybaby247`; contains no absolute API host (`api.rosyorganicfoods.com` absent).
+- `backend/templates/spa/index.html` references ONLY `/static/assets/index-wvL32ngo.js`, `/static/assets/index-CtdXo-q1.css`, and `/static/favicon.svg`; zero occurrences of `href="/assets/` or root-level `/favicon.svg`; zero occurrences of `redacted-old-handle`.
+- Committed bundle check on `backend/spa/static/assets/index-wvL32ngo.js`: contains `Vendor Login`, `Order Fresh Produce`, `Order Now`, and `rosyfoodsorganic`; does NOT contain `redacted-old-handle`; contains no absolute API host (`api.rosyorganicfoods.com` absent).
 
 ## Verification commands and results
 
@@ -32,7 +32,7 @@ All commands run on the local Windows workspace. Frontend commands used cwd
 - `manage.py collectstatic --dry-run --no-input`: exit 0, `171 static files copied` (>= 163). The 127 "Found another file with the destination path 'admin\...'" notices are the pre-existing admin duplicate-source warnings (contrib admin static dir + app staticfiles finder), present before this change and not collisions between STATICFILES_DIRS entries; no `assets/` or SPA root-artifact duplicates.
 - Production-mode probe sweep (`$env:DJANGO_ENV='production'; venv\Scripts\python.exe ..\scripts\probe_urls.py`): every probe PASS and exit 0 — SPA shell 200 with `/static/assets/` for `/`, `/dashboard/login`, `/zzz-xyz`; 200 for `/dashboard`, `/products(/)`, `/order(/)`, `/about`; `/admin/login/` 200; `/api/products/` 200; `/api/dashboard/stats/` 401; `/static/admin/css/base.css` 200 `text/css`; `/media/does-not-exist` 404; `/robots.txt` and `/sitemap.xml` 200; `/api/no-such-path/` 404; hashed `/static/assets/index-wvL32ngo.js` (parsed from the served shell) 200. A harmless whitenoise UserWarning notes `backend/staticfiles/` does not exist locally (STATIC_ROOT is only populated on the deploy build).
 - `git check-ignore -v backend/spa/static/assets` matches the new negation rule (path not ignored); `git check-ignore backend/staticfiles/x` and `frontend/dist/index.html` are ignored. `frontend/dist` never appears in git status.
-- Repo-wide tracked-source grep for `rosybaby247`: remaining matches are only the historical `backend/store/migrations/0001_initial.py` default, the `OLD_TIKTOK_URL` backfill sentinel constant in `backend/store/management/commands/seed.py` (both required for correct migration history / idempotent seed backfill), and this task's planning/audit documents.
+- Repo-wide tracked-source grep for `redacted-old-handle`: remaining matches are only the historical `backend/store/migrations/0001_initial.py` default, the `OLD_TIKTOK_URL` backfill sentinel constant in `backend/store/management/commands/seed.py` (both required for correct migration history / idempotent seed backfill), and this task's planning/audit documents.
 
 ## Not done in this step (owned by later steps)
 

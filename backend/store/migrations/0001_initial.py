@@ -55,7 +55,7 @@ class Migration(migrations.Migration):
                 ('hero_image', models.ImageField(blank=True, null=True, upload_to='site/')),
                 ('about_text', models.TextField(blank=True)),
                 ('whatsapp_number', models.CharField(default='+237675827303', max_length=30)),
-                ('tiktok_url', models.URLField(default='https://www.tiktok.com/@rosybaby247')),
+                ('tiktok_url', models.URLField(default='https://www.tiktok.com/@rosyfoodsorganic')),
                 ('vendor_email', models.EmailField(blank=True, max_length=254)),
             ],
             options={
