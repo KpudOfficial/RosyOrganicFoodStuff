@@ -28,6 +28,7 @@ ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(','
 _cloudinary_apps = (['cloudinary_storage', 'cloudinary'] if CLOUDINARY_URL else [])
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -36,6 +37,7 @@ INSTALLED_APPS = [
     *_cloudinary_apps,
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework.authtoken',
     'corsheaders',
     'solo',
     'store',
@@ -143,4 +145,20 @@ REST_FRAMEWORK = {
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
     ],
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.TokenAuthentication',
+        'rest_framework.authentication.SessionAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+    ],
+}
+
+JAZZMIN_SETTINGS = {
+    'site_title': 'Rosy Organic Admin',
+    'site_header': 'Rosy Organic Foodstuff',
+    'site_brand': 'Rosy Organic',
+    'welcome_sign': 'Welcome to Rosy Organic Foodstuff Admin',
+    'copyright': 'Rosy Organic Foodstuff',
+    'show_ui_builder': False,
 }

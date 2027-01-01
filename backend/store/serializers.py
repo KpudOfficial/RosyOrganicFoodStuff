@@ -69,3 +69,23 @@ class VideoSerializer(serializers.ModelSerializer):
         if obj.video_file:
             return 'file'
         return 'none'
+
+
+# --- Dashboard serializers ---
+
+class OrderStatusSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Order
+        fields = ['id', 'status']
+
+
+class ProductWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Product
+        fields = '__all__'
+
+
+class VideoWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Video
+        fields = '__all__'

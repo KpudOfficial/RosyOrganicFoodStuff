@@ -1,11 +1,18 @@
 import logging
 from django.conf import settings
 from django.core.mail import send_mail
+from django.contrib.auth import authenticate
+from django.shortcuts import get_object_or_404
 from rest_framework.generics import (
     ListAPIView,
     RetrieveAPIView,
     CreateAPIView,
 )
+from rest_framework.views import APIView
+from rest_framework.response import Response
+from rest_framework import status as drf_status
+from rest_framework.permissions import IsAuthenticated, AllowAny
+from rest_framework.authtoken.models import Token
 from .models import Category, Product, Order, SiteSettings, Video
 from .serializers import (
     CategorySerializer,
@@ -13,6 +20,9 @@ from .serializers import (
     OrderSerializer,
     SiteSettingsSerializer,
     VideoSerializer,
+    OrderStatusSerializer,
+    ProductWriteSerializer,
+    VideoWriteSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -44,6 +54,7 @@ class ProductDetailView(RetrieveAPIView):
 
 class OrderCreateView(CreateAPIView):
     serializer_class = OrderSerializer
+    permission_classes = [AllowAny]
 
     def perform_create(self, serializer):
         order = serializer.save()
@@ -79,3 +90,144 @@ class VideoListView(ListAPIView):
 
     def get_queryset(self):
         return Video.objects.filter(published=True).order_by('-created_at')[:10]
+
+
+# --- Dashboard views ---
+
+class LoginView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        username = request.data.get('username')
+        password = request.data.get('password')
+        user = authenticate(request, username=username, password=password)
+        if user is None:
+            return Response({'detail': 'Invalid credentials'}, status=drf_status.HTTP_401_UNAUTHORIZED)
+        token, _ = Token.objects.get_or_create(user=user)
+        return Response({'token': token.key, 'username': user.username, 'is_staff': user.is_staff})
+
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        request.auth.delete()
+        return Response(status=drf_status.HTTP_204_NO_CONTENT)
+
+
+class DashboardStatsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return Response({
+            'new_orders': Order.objects.filter(status='new').count(),
+            'total_products': Product.objects.count(),
+            'published_videos': Video.objects.filter(published=True).count(),
+            'total_orders': Order.objects.count(),
+        })
+
+
+class OrderListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        qs = Order.objects.all().order_by('-created_at')
+        status_filter = request.query_params.get('status')
+        if status_filter:
+            qs = qs.filter(status=status_filter)
+        serializer = OrderSerializer(qs, many=True)
+        return Response(serializer.data)
+
+
+class OrderDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def _get_order(self, pk):
+        return get_object_or_404(Order, pk=pk)
+
+    def get(self, request, pk):
+        order = self._get_order(pk)
+        serializer = OrderSerializer(order)
+        return Response(serializer.data)
+
+    def patch(self, request, pk):
+        order = self._get_order(pk)
+        new_status = request.data.get('status')
+        if new_status not in ('new', 'processing', 'fulfilled'):
+            return Response({'detail': 'Invalid status value.'}, status=drf_status.HTTP_400_BAD_REQUEST)
+        order.status = new_status
+        order.save()
+        serializer = OrderSerializer(order)
+        return Response(serializer.data)
+
+
+class ProductDashboardListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ProductWriteSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+
+class ProductDashboardDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        serializer = ProductWriteSerializer(product, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk):
+        product = get_object_or_404(Product, pk=pk)
+        product.delete()
+        return Response(status=drf_status.HTTP_204_NO_CONTENT)
+
+
+class VideoDashboardListCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        qs = Video.objects.all().order_by('-created_at')
+        serializer = VideoSerializer(qs, many=True)
+        return Response(serializer.data)
+
+    def post(self, request):
+        serializer = VideoWriteSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+
+class VideoDashboardDetailView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pk):
+        video = get_object_or_404(Video, pk=pk)
+        serializer = VideoWriteSerializer(video, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+    def delete(self, request, pk):
+        video = get_object_or_404(Video, pk=pk)
+        video.delete()
+        return Response(status=drf_status.HTTP_204_NO_CONTENT)
+
+
+class SiteSettingsUpdateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request):
+        instance = SiteSettings.get_solo()
+        serializer = SiteSettingsSerializer(instance, data=request.data, partial=True, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
