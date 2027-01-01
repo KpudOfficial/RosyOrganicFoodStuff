@@ -83,3 +83,19 @@ class SiteSettings(SingletonModel):
 
     def __str__(self):
         return 'Site Settings'
+
+
+class Video(models.Model):
+    title = models.CharField(max_length=200)
+    description = models.TextField(blank=True)
+    video_file = models.FileField(upload_to='videos/', blank=True, null=True)
+    embed_url = models.URLField(blank=True, null=True, help_text="YouTube, TikTok, or Facebook video URL")
+    thumbnail = models.ImageField(upload_to='video_thumbnails/', blank=True, null=True)
+    published = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return self.title

@@ -5,6 +5,7 @@ from .views import (
     ProductDetailView,
     OrderCreateView,
     SiteSettingsView,
+    VideoListView,
 )
 
 urlpatterns = [
@@ -13,4 +14,5 @@ urlpatterns = [
     path('categories/', CategoryListView.as_view(), name='category-list'),
     path('orders/', OrderCreateView.as_view(), name='order-create'),
     path('site-settings/', SiteSettingsView.as_view(), name='site-settings'),
+    path('videos/', VideoListView.as_view(), name='video-list'),
 ]

@@ -1,6 +1,6 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
-from .models import Category, Product, Order, SiteSettings
+from .models import Category, Product, Order, SiteSettings, Video
 
 
 @admin.register(Category)
@@ -28,3 +28,27 @@ class OrderAdmin(admin.ModelAdmin):
 @admin.register(SiteSettings)
 class SiteSettingsAdmin(SingletonModelAdmin):
     pass
+
+
+@admin.register(Video)
+class VideoAdmin(admin.ModelAdmin):
+    list_display = ['title', 'video_type_display', 'published', 'created_at']
+    list_filter = ['published']
+
+    @admin.display(description='Video Source')
+    def video_type_display(self, obj):
+        if obj.embed_url:
+            return 'Embed URL'
+        if obj.video_file:
+            return 'Uploaded file'
+        return 'No source'
+
+    fieldsets = [
+        (None, {
+            'fields': ['title', 'description', 'thumbnail', 'published'],
+        }),
+        ('Video Source', {
+            'description': 'Provide either a file upload OR an embed URL — not both.',
+            'fields': ['video_file', 'embed_url'],
+        }),
+    ]

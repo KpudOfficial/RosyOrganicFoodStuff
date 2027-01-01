@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Category, Product, Order, SiteSettings
+from .models import Category, Product, Order, SiteSettings, Video
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -54,3 +54,18 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
                 return request.build_absolute_uri(obj.hero_image.url)
             return obj.hero_image.url
         return None
+
+
+class VideoSerializer(serializers.ModelSerializer):
+    video_type = serializers.SerializerMethodField()
+
+    class Meta:
+        model = Video
+        fields = '__all__'
+
+    def get_video_type(self, obj):
+        if obj.embed_url:
+            return 'embed'
+        if obj.video_file:
+            return 'file'
+        return 'none'

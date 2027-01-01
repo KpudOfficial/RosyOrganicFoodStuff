@@ -6,12 +6,13 @@ from rest_framework.generics import (
     RetrieveAPIView,
     CreateAPIView,
 )
-from .models import Category, Product, Order, SiteSettings
+from .models import Category, Product, Order, SiteSettings, Video
 from .serializers import (
     CategorySerializer,
     ProductSerializer,
     OrderSerializer,
     SiteSettingsSerializer,
+    VideoSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -71,3 +72,10 @@ class SiteSettingsView(RetrieveAPIView):
 
     def get_object(self):
         return SiteSettings.get_solo()
+
+
+class VideoListView(ListAPIView):
+    serializer_class = VideoSerializer
+
+    def get_queryset(self):
+        return Video.objects.filter(published=True).order_by('-created_at')[:10]

@@ -4,6 +4,7 @@ import ProductCard from '../components/ProductCard'
 import useSiteSettings from '../hooks/useSiteSettings'
 import useProducts from '../hooks/useProducts'
 import { Link } from 'react-router-dom'
+import VideoSection from '../components/VideoSection'
 
 const WHY_ORGANIC = [
   {
@@ -100,6 +101,9 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Videos + TikTok */}
+      <VideoSection />
+
       {/* Delivery Coverage */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
         <h2 className="text-3xl font-bold text-gray-800 mb-2 text-center">
@@ -138,25 +142,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TikTok */}
-      <section className="bg-brand-cream py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-800 mb-2">
-            Follow Us on TikTok
-          </h2>
-          <p className="text-gray-500 mb-6">
-            Watch our products, farm visits, and customer stories
-          </p>
-          <a
-            href="https://www.tiktok.com/@rosybaby247"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-gray-900 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
-          >
-            <span className="text-xl">🎵</span> @rosybaby247
-          </a>
-        </div>
-      </section>
     </>
   )
 }
