@@ -1,0 +1,38 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "label": "Out-of-stock prefill bypass",
+      "severity": "blocking",
+      "confidence": "confirmed",
+      "summary": "The ?product= prefill effect sets selected[match.id] = 1 without checking match.in_stock, so a deep link to an out-of-stock product renders its checkbox checked-but-disabled and includes that product as an order line at submit, bypassing the spec's out-of-stock guarantee.",
+      "location": "frontend/src/components/OrderForm.jsx (prefill useEffect and handleSubmit)",
+      "action": "Guard the prefill on match.in_stock; when the match is out of stock, seed manualProducts with the product param instead of setting selected."
+    },
+    {
+      "label": "Unshipped bundle",
+      "severity": "non-blocking",
+      "confidence": "confirmed",
+      "summary": "backend/spa/static and backend/templates/spa/index.html still reference the pre-checkbox hashed bundle and nothing has been pushed, so the live order form still renders the old textarea UI.",
+      "location": "backend/spa/static/assets, backend/templates/spa/index.html",
+      "action": "Run the deferred ship step: rebuild, scripts/sync-spa.ps1, commit regenerated artifacts, single push."
+    },
+    {
+      "label": "No behavioral tests for composition",
+      "severity": "non-blocking",
+      "confidence": "confirmed",
+      "summary": "Verification evidence is build-plus-bundle-literal only; the composed products_requested string, empty-selection guard, fallback-mode submit, and disabled out-of-stock rows have no automated coverage, and the planned probe_order_payload.py is not yet written.",
+      "location": "scripts/probe_order_payload.py (missing), frontend/src/components/OrderForm.jsx",
+      "action": "Add the payload probe asserting a 201 with verbatim multi-line products_requested, and ideally a component-level test for composition and the empty-selection guard."
+    },
+    {
+      "label": "Stray fallback textarea binding",
+      "severity": "non-blocking",
+      "confidence": "confirmed",
+      "summary": "The fallback textarea keeps name=\"products_requested\" while its value lives in manualProducts, so typing writes a stray form.products_requested key that is overridden at submit.",
+      "location": "frontend/src/components/OrderForm.jsx (fallback textarea)",
+      "action": "Drop the name attribute or rebind the textarea state so textarea content flows through a single source of truth."
+    }
+  ],
+  "reviewDoc": ".agents/tasks/order-checkboxes/review.md"
+}

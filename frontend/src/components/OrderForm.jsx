@@ -59,11 +59,14 @@ export default function OrderForm() {
       return
     }
     const match = products.find((p) => p.name === productParam)
-    if (match) {
+    if (match && match.in_stock) {
       setSelected((prev) =>
         prev[match.id] !== undefined ? prev : { ...prev, [match.id]: 1 }
       )
     } else {
+      // No match, or the matched product is out of stock: keep the deep-linked
+      // name in the free-text area so nothing is lost and unavailable items are
+      // never pre-checked or submitted.
       setManualProducts((prev) => (prev ? prev : productParam))
     }
   }, [searchParams, loading, error, products])
@@ -308,7 +311,6 @@ export default function OrderForm() {
                 Our product list is loading/unavailable — type your order below
               </p>
               <textarea
-                name="products_requested"
                 value={manualProducts}
                 onChange={(e) => setManualProducts(e.target.value)}
                 rows={3}

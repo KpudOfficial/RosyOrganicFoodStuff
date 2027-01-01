@@ -232,3 +232,36 @@ Commands run and results (cwd `d:\DevProjects\auntyRose\frontend`):
 Not run in this iteration (deferred to the ship step, per scope): `scripts/sync-spa.ps1`,
 `backend/spa/static/**` regeneration, backend probes, and `git push`. Steps 3–5 of the plan
 remain open for the next iteration(s).
+
+## Verification note (iteration 2 — review-fix loop)
+
+`review.json` was present, so this iteration fixed the review findings that fall inside the
+frontend-only scope of this loop:
+
+- **Out-of-stock prefill bypass (blocking)** — fixed. The `?product=` prefill effect in
+  `frontend/src/components/OrderForm.jsx` now requires `match.in_stock` before setting
+  `selected[match.id] = 1`; a deep link to an out-of-stock (or unmatched) product seeds the
+  free-text `manualProducts` state with the param instead, so unavailable products are never
+  pre-checked and can never reach the composed `products_requested` payload. No other behavior
+  changed: in-stock name matches still check the checkbox exactly as before.
+- **Stray fallback textarea binding** — fixed. Removed the dead
+  `name="products_requested"` attribute from the fallback textarea whose value is bound to
+  `manualProducts`; textarea content now flows only through `manualProducts`, and typing can no
+  longer write a stray `form.products_requested` key.
+- **Unshipped bundle** — not addressed here, by design. `scripts/sync-spa.ps1`, the
+  `backend/spa/static/**` / `backend/templates/spa/index.html` regeneration, and the single
+  `git push origin master` remain deferred to the ship step, exactly as this iteration's scope
+  instructs.
+- **No behavioral tests for composition** — partially deferred. Writing and running
+  `scripts/probe_order_payload.py` is plan step 3 and this iteration explicitly excludes backend
+  probes; adding a component-level test harness is also outside the "frontend/src only if
+  strictly needed" scope (the repo has no test runner configured in `frontend/package.json`).
+  Both remain recorded as open plan steps for the ship iteration.
+
+Commands run and results (cwd `d:\DevProjects\auntyRose\frontend`):
+1. `npm run build` → exit code 0, `✓ built in 4.42s`, bundle `dist/assets/index-ZjwMcMy-.js`.
+2. `Select-String -Path dist/assets/*.js -Pattern 'product-option'` → matched in
+   `dist/assets/index-ZjwMcMy-.js`.
+
+Backend probes, SPA sync, and push remain unrun in this iteration (deferred to the ship step).
+
