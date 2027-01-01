@@ -1,24 +1,22 @@
-﻿#!/usr/bin/env bash
-# LF line endings required. Render sets this executable via git update-index --chmod=+x.
+#!/usr/bin/env bash
+# LF line endings, no BOM. Render sets the executable bit via git update-index --chmod=+x.
 set -o errexit
 
 pip install -r requirements.txt
 
 mkdir -p staticfiles
 
-echo "==> Static settings snapshot:"
-python - <<'PY'
-import os, django
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
-django.setup()
-from django.conf import settings
-print('STATIC_URL =', settings.STATIC_URL)
-print('STATIC_ROOT =', settings.STATIC_ROOT)
-print('STATICFILES_DIRS =', settings.STATICFILES_DIRS)
-print('INSTALLED_APPS =', settings.INSTALLED_APPS)
-PY
+# django-cloudinary-storage (active when CLOUDINARY_URL is set) replaces
+# collectstatic with an override whose copy_file is a no-op unless static
+# storage is cloudinary's or --upload-unhashed-files is passed. Our static
+# storage is whitenoise, so pass the flag whenever the override is active;
+# omit it otherwise (stock collectstatic rejects the unknown flag).
+COLLECT_FLAGS="--no-input --clear"
+if [ -n "$CLOUDINARY_URL" ]; then
+  COLLECT_FLAGS="$COLLECT_FLAGS --upload-unhashed-files"
+fi
+python manage.py collectstatic $COLLECT_FLAGS
 
-python manage.py collectstatic --no-input --clear
 echo "==> staticfiles root listing:"
 ls -la staticfiles | head -20 || true
 echo "==> admin assets collected:"

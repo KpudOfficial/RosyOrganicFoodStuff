@@ -151,6 +151,18 @@ STORAGES = {
     },
 }
 
+# Legacy storage-setting aliases. Django 5.1 itself ignores these (STORAGES
+# above is authoritative), but django-cloudinary-storage's collectstatic
+# override still reads them when CLOUDINARY_URL is configured (Render sets
+# it). Keeping the aliases pointed at the real backends lets its override
+# take the local-copy path instead of raising AttributeError.
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+DEFAULT_FILE_STORAGE = (
+    'cloudinary_storage.storage.MediaCloudinaryStorage'
+    if CLOUDINARY_URL
+    else 'django.core.files.storage.FileSystemStorage'
+)
+
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
