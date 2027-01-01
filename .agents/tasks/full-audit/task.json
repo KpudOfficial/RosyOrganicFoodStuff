@@ -1,0 +1,7 @@
+{
+  "task_id": "task-full-audit-fix",
+  "task_description": "Fix all class-1 code defects from the consolidated full-site audit: production static/media serving on the Django API (symptom A), SPA fallback + frontend correctness + reproducible API base for the Vite static site (symptom B), serializer payload fixes (subscribers, video media URLs), CORS coverage for the live frontend host, and render.yaml corrections. Class-2 Render/Cloudflare/user actions are listed verbatim in full-audit-plan.md and must not be implemented as code.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
