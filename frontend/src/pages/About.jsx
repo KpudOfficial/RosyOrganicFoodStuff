@@ -8,7 +8,7 @@ const LOCAL_BUSINESS_LD = {
   name: 'Rosy Organic Foodstuff',
   description:
     '100% organic foodstuff vendor in Bamenda, Cameroon. Fresh vegetables, tubers, spices, and fish. Local and international delivery.',
-  url: 'http://localhost:5173',
+  url: typeof window !== 'undefined' ? window.location.origin : 'https://rosyorganicfoodstuff.com',
   telephone: '+237675827303',
   address: {
     '@type': 'PostalAddress',
