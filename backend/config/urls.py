@@ -34,5 +34,13 @@ urlpatterns = [
     path('sitemap.xml', sitemap_xml),
 ]
 
+# Serve static files straight from their source locations (installed app
+# packages) instead of depending on collectstatic output surviving into the
+# runtime image. On hosts where the collected STATIC_ROOT directory is not
+# present at runtime, this keeps admin CSS/JS working. It is acceptable here
+# because static traffic is limited to the admin UI.
+from django.contrib.staticfiles.urls import staticfiles_urlpatterns  # noqa: E402
+urlpatterns += staticfiles_urlpatterns()
+
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
