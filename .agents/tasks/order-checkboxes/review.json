@@ -1,13 +1,21 @@
 {
-  "verdict": "CHANGES_REQUESTED",
+  "verdict": "APPROVED",
   "findings": [
     {
-      "label": "Out-of-stock prefill bypass",
-      "severity": "blocking",
+      "label": "Out-of-stock prefill bypass (prior pass, resolved)",
+      "severity": "resolved",
       "confidence": "confirmed",
-      "summary": "The ?product= prefill effect sets selected[match.id] = 1 without checking match.in_stock, so a deep link to an out-of-stock product renders its checkbox checked-but-disabled and includes that product as an order line at submit, bypassing the spec's out-of-stock guarantee.",
-      "location": "frontend/src/components/OrderForm.jsx (prefill useEffect and handleSubmit)",
-      "action": "Guard the prefill on match.in_stock; when the match is out of stock, seed manualProducts with the product param instead of setting selected."
+      "summary": "The ?product= prefill now requires match.in_stock before checking a product's checkbox and seeds the free-text fallback for out-of-stock or unmatched deep links, so unavailable products can no longer be pre-checked or reach the composed payload.",
+      "location": "frontend/src/components/OrderForm.jsx (prefill useEffect)",
+      "action": "None; verified fixed by reading the current source."
+    },
+    {
+      "label": "Stray fallback textarea binding (prior pass, resolved)",
+      "severity": "resolved",
+      "confidence": "confirmed",
+      "summary": "The fallback textarea no longer carries name=\"products_requested\"; its content flows only through manualProducts and submit-time composition.",
+      "location": "frontend/src/components/OrderForm.jsx (fallback textarea)",
+      "action": "None; verified fixed by reading the current source."
     },
     {
       "label": "Unshipped bundle",
@@ -15,23 +23,23 @@
       "confidence": "confirmed",
       "summary": "backend/spa/static and backend/templates/spa/index.html still reference the pre-checkbox hashed bundle and nothing has been pushed, so the live order form still renders the old textarea UI.",
       "location": "backend/spa/static/assets, backend/templates/spa/index.html",
-      "action": "Run the deferred ship step: rebuild, scripts/sync-spa.ps1, commit regenerated artifacts, single push."
+      "action": "Run the deferred ship step (plan step 4): rebuild, scripts/sync-spa.ps1, commit regenerated artifacts, single push."
     },
     {
       "label": "No behavioral tests for composition",
       "severity": "non-blocking",
       "confidence": "confirmed",
-      "summary": "Verification evidence is build-plus-bundle-literal only; the composed products_requested string, empty-selection guard, fallback-mode submit, and disabled out-of-stock rows have no automated coverage, and the planned probe_order_payload.py is not yet written.",
+      "summary": "Verification evidence is build-plus-bundle-literal only; the composed multi-line products_requested payload, empty-selection guard, fallback-mode submit, and out-of-stock deep-link path have no automated coverage, and the planned probe_order_payload.py is still unwritten.",
       "location": "scripts/probe_order_payload.py (missing), frontend/src/components/OrderForm.jsx",
-      "action": "Add the payload probe asserting a 201 with verbatim multi-line products_requested, and ideally a component-level test for composition and the empty-selection guard."
+      "action": "Write plan step 3's scripts/probe_order_payload.py asserting a 201 with verbatim multi-line products_requested; optionally cover the empty-selection guard and fallback submit."
     },
     {
-      "label": "Stray fallback textarea binding",
+      "label": "Notes duplicated in vendor email",
       "severity": "non-blocking",
       "confidence": "confirmed",
-      "summary": "The fallback textarea keeps name=\"products_requested\" while its value lives in manualProducts, so typing writes a stray form.products_requested key that is overridden at submit.",
-      "location": "frontend/src/components/OrderForm.jsx (fallback textarea)",
-      "action": "Drop the name attribute or rebind the textarea state so textarea content flows through a single source of truth."
+      "summary": "The notes text travels both as the composed Notes/other: line inside products_requested and as the unchanged quantity_notes field the vendor email renders as its own Notes: line, so the vendor reads the notes twice.",
+      "location": "frontend/src/components/OrderForm.jsx (handleSubmit), backend/store email notification",
+      "action": "Spec-required trade-off; if the duplication bothers the vendor, drop the notes line from the composition or blank quantity_notes at submit (frontend-only)."
     }
   ],
   "reviewDoc": ".agents/tasks/order-checkboxes/review.md"
