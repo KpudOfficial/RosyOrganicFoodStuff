@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 
 const navLinks = [
@@ -39,6 +39,12 @@ export default function DashboardLayout() {
           ))}
         </nav>
         <hr className="my-4 border-gray-200" />
+        <Link
+          to="/"
+          className="px-3 py-2 rounded-md text-sm font-medium text-brand-green hover:bg-green-50 transition-colors block mb-2"
+        >
+          🌐 View Store
+        </Link>
         {isStaff && (
           <a
             href="/admin/"

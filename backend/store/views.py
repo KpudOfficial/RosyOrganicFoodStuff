@@ -174,7 +174,7 @@ class ProductDashboardListCreateView(APIView):
             except Exception:
                 logger.exception('Dashboard save failed for %s', request.path)
                 return Response(
-                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
                     status=drf_status.HTTP_400_BAD_REQUEST,
                 )
             return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
@@ -193,7 +193,7 @@ class ProductDashboardDetailView(APIView):
             except Exception:
                 logger.exception('Dashboard save failed for %s', request.path)
                 return Response(
-                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
                     status=drf_status.HTTP_400_BAD_REQUEST,
                 )
             return Response(serializer.data)
@@ -221,7 +221,7 @@ class VideoDashboardListCreateView(APIView):
             except Exception:
                 logger.exception('Dashboard save failed for %s', request.path)
                 return Response(
-                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
                     status=drf_status.HTTP_400_BAD_REQUEST,
                 )
             return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
@@ -240,7 +240,7 @@ class VideoDashboardDetailView(APIView):
             except Exception:
                 logger.exception('Dashboard save failed for %s', request.path)
                 return Response(
-                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
                     status=drf_status.HTTP_400_BAD_REQUEST,
                 )
             return Response(serializer.data)
@@ -264,7 +264,7 @@ class SiteSettingsUpdateView(APIView):
         except Exception:
             logger.exception('Dashboard save failed for %s', request.path)
             return Response(
-                {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
                 status=drf_status.HTTP_400_BAD_REQUEST,
             )
         return Response(serializer.data)
