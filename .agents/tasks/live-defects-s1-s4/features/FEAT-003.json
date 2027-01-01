@@ -1,0 +1,25 @@
+{
+  "id": "FEAT-003",
+  "type": "fix",
+  "description": "S4 sidebar Logout 'leaves you hanging'. Backend semantics are sound (reproduced: POST /api/auth/logout/ with a valid token -> 204; with a revoked token -> 401; backend/store/views.py LogoutView lines 111–117 deletes request.auth). The defect is frontend flow order: frontend/src/context/AuthContext.jsx logout() awaits apiLogout(auth.token) BEFORE clearing localStorage 'rosy_auth', resetting auth state, and navigating, and frontend/src/api/auth.js logout() posts through the shared axios instance with NO timeout — a stalled or looping request keeps the button's handler pending with zero UI feedback, the reported hang. Secondary: frontend/src/components/dashboard/DashboardLayout.jsx line 57 passes the handler reference onClick={logout}, forwarding the synthetic click event as an argument instead of the arrow-call pattern used elsewhere in the file. RequireAuth (frontend/src/components/dashboard/RequireAuth.jsx) already redirects to /dashboard/login whenever localStorage 'rosy_auth' lacks a token, so clearing storage before navigating also guarantees the guarded routes can never linger after logout.",
+  "status": "pending",
+  "steps": [
+    "Edit d:/DevProjects/auntyRose/frontend/src/api/auth.js: change logout(token) to pass an axios request config with a bounded timeout — return api.post('/api/auth/logout/', {}, { headers: { Authorization: `Token ${token}` }, timeout: 8000 }).",
+    "Edit d:/DevProjects/auntyRose/frontend/src/context/AuthContext.jsx logout(): reorder so the local teardown happens FIRST and unconditionally — localStorage.removeItem('rosy_auth'); setAuth({ token: null, username: null, isStaff: false }); then navigate('/dashboard/login') wrapped in its own try/catch; only after that, when auth.token exists, fire apiLogout(auth.token).catch(() => {}) without awaiting it (or await it inside a try/catch after navigation — the UI must never wait on the network). Never let a thrown navigate error skip the state reset.",
+    "Edit d:/DevProjects/auntyRose/frontend/src/components/dashboard/DashboardLayout.jsx: change the Logout button's onClick={logout} (line 57) to onClick={() => logout()} so no synthetic event is forwarded.",
+    "Confirm the probe coverage added by FEAT-001 (logout 204 then replay 401 assertions inside scripts/probe_live_fixes.py) is present and passing; add nothing further to the backend — request.auth.delete() stays guarded by the FEAT-001 view change.",
+    "Run gates: cwd d:/DevProjects/auntyRose/frontend, npm run build -> success. cwd d:/DevProjects/auntyRose/backend with $env:DJANGO_ENV='production', .\\venv\\Scripts\\python.exe ..\\scripts\\probe_live_fixes.py -> exit 0 (logout assertions PASS)."
+  ],
+  "acceptance_criteria": [
+    "Clicking the sidebar Logout button clears localStorage 'rosy_auth', resets the auth context, and navigates to /dashboard/login synchronously — never blocked on the logout HTTP request, with or without a network response.",
+    "The logout POST is bounded by an 8-second timeout and its failure is swallowed silently after local teardown.",
+    "After logout, visiting any /dashboard/* route renders the login page via RequireAuth's token check (no lingering authenticated views).",
+    "npm run build succeeds and the probe logout assertions (204 then 401) pass."
+  ],
+  "verification": [
+    "cwd d:/DevProjects/auntyRose/frontend: npm run build -> completes without errors.",
+    "cwd d:/DevProjects/auntyRose/backend, $env:DJANGO_ENV='production': .\\venv\\Scripts\\python.exe ..\\scripts\\probe_live_fixes.py -> exit 0 including the 'POST /api/auth/logout/ ... 204' and replayed-token 401 assertions."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

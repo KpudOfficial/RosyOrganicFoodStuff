@@ -1,0 +1,7 @@
+{
+  "task_id": "task-live-defects-s1-s4",
+  "task_description": "Fix four live-reported vendor dashboard defects: video editing missing end-to-end (S1), white screen on dashboard deep-link refresh (S2), sidebar Django Admin link failing (S3), and logout leaving the UI hanging (S4), with probe coverage for each and a single final push to origin master.",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

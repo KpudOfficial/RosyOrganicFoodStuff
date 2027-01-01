@@ -8,11 +8,18 @@ function sourceTypeBadge(video) {
   return { label: 'No source', cls: 'bg-gray-100 text-gray-600' }
 }
 
+function initialSourceType(video) {
+  if (!video) return 'upload'
+  if (video.video_type) return video.video_type === 'embed' ? 'embed' : 'upload'
+  return video.embed_url ? 'embed' : 'upload'
+}
+
 export default function VideosPage() {
   const [videos, setVideos] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [modalOpen, setModalOpen] = useState(false)
+  const [editTarget, setEditTarget] = useState(null)
 
   const fetchVideos = useCallback(async () => {
     setLoading(true)
@@ -30,6 +37,16 @@ export default function VideosPage() {
   useEffect(() => {
     fetchVideos()
   }, [fetchVideos])
+
+  function openAdd() {
+    setEditTarget(null)
+    setModalOpen(true)
+  }
+
+  function openEdit(video) {
+    setEditTarget(video)
+    setModalOpen(true)
+  }
 
   async function handleTogglePublished(video) {
     try {
@@ -77,7 +94,7 @@ export default function VideosPage() {
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-2xl font-bold text-gray-800">Videos</h1>
         <button
-          onClick={() => setModalOpen(true)}
+          onClick={openAdd}
           className="px-4 py-2 bg-brand-green text-white rounded-lg text-sm font-medium hover:bg-green-800 transition-colors"
         >
           + Add Video
@@ -123,12 +140,20 @@ export default function VideosPage() {
                     />
                     Published
                   </label>
-                  <button
-                    onClick={() => handleDelete(v.id)}
-                    className="px-3 py-1 border border-red-200 text-red-600 rounded-lg text-xs hover:bg-red-50 transition-colors"
-                  >
-                    🗑️ Delete
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => openEdit(v)}
+                      className="px-3 py-1 border border-gray-200 rounded-lg text-xs hover:bg-gray-50 transition-colors"
+                    >
+                      ✏️ Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(v.id)}
+                      className="px-3 py-1 border border-red-200 text-red-600 rounded-lg text-xs hover:bg-red-50 transition-colors"
+                    >
+                      🗑️ Delete
+                    </button>
+                  </div>
                 </div>
               </div>
             )
@@ -138,6 +163,7 @@ export default function VideosPage() {
 
       {modalOpen && (
         <VideoModal
+          video={editTarget}
           onClose={() => setModalOpen(false)}
           onSaved={() => { setModalOpen(false); fetchVideos() }}
         />
@@ -146,21 +172,23 @@ export default function VideosPage() {
   )
 }
 
-function VideoModal({ onClose, onSaved }) {
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [sourceType, setSourceType] = useState('upload')
+function VideoModal({ video, onClose, onSaved }) {
+  const [title, setTitle] = useState(video?.title || '')
+  const [description, setDescription] = useState(video?.description || '')
+  const [sourceType, setSourceType] = useState(initialSourceType(video))
   const [videoFile, setVideoFile] = useState(null)
-  const [embedUrl, setEmbedUrl] = useState('')
+  const [embedUrl, setEmbedUrl] = useState(video?.embed_url || '')
   const [thumbnailFile, setThumbnailFile] = useState(null)
-  const [published, setPublished] = useState(true)
+  const [published, setPublished] = useState(
+    video?.published !== undefined ? video.published : true
+  )
   const [saving, setSaving] = useState(false)
-  const [saveError, setSaveError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
 
   async function handleSubmit(e) {
     e.preventDefault()
     setSaving(true)
-    setSaveError('')
+    setFieldErrors({})
     const fd = new FormData()
     fd.append('title', title)
     fd.append('description', description)
@@ -173,10 +201,18 @@ function VideoModal({ onClose, onSaved }) {
     if (thumbnailFile) fd.append('thumbnail', thumbnailFile)
 
     try {
-      await createVideo(fd)
+      if (video) {
+        await updateVideo(video.id, fd)
+      } else {
+        await createVideo(fd)
+      }
       onSaved()
-    } catch {
-      setSaveError('Failed to save video. Please try again.')
+    } catch (err) {
+      if (err.response?.status === 400 && err.response?.data) {
+        setFieldErrors(err.response.data)
+      } else {
+        setFieldErrors({ non_field_errors: ['Failed to save video. Please try again.'] })
+      }
     } finally {
       setSaving(false)
     }
@@ -186,13 +222,14 @@ function VideoModal({ onClose, onSaved }) {
     <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-40 p-4">
       <div className="bg-white rounded-xl p-6 shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-gray-800">Add Video</h2>
+          <h2 className="text-lg font-bold text-gray-800">
+            {video ? 'Edit Video' : 'Add Video'}
+          </h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
+          <FormField label="Title" error={fieldErrors.title}>
             <input
               type="text"
               value={title}
@@ -200,17 +237,16 @@ function VideoModal({ onClose, onSaved }) {
               required
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
             />
-          </div>
+          </FormField>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
+          <FormField label="Description" error={fieldErrors.description}>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               rows={2}
               className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
             />
-          </div>
+          </FormField>
 
           {/* Source toggle */}
           <div>
@@ -242,18 +278,21 @@ function VideoModal({ onClose, onSaved }) {
           </div>
 
           {sourceType === 'upload' ? (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Video File</label>
+            <FormField label="Video File" error={fieldErrors.video_file}>
               <input
                 type="file"
                 accept="video/*"
                 onChange={(e) => setVideoFile(e.target.files[0] || null)}
                 className="w-full text-sm text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-brand-green file:text-white"
               />
-            </div>
+              {video?.video_file_url && (
+                <p className="text-xs text-gray-500 mt-0.5">
+                  Current file is kept unless you pick a new one.
+                </p>
+              )}
+            </FormField>
           ) : (
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Embed URL</label>
+            <FormField label="Embed URL" error={fieldErrors.embed_url}>
               <input
                 type="url"
                 value={embedUrl}
@@ -261,18 +300,22 @@ function VideoModal({ onClose, onSaved }) {
                 placeholder="https://www.youtube.com/embed/..."
                 className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
               />
-            </div>
+            </FormField>
           )}
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Thumbnail (optional)</label>
+          <FormField label="Thumbnail (optional)" error={fieldErrors.thumbnail}>
             <input
               type="file"
               accept="image/*"
               onChange={(e) => setThumbnailFile(e.target.files[0] || null)}
               className="w-full text-sm text-gray-600 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:bg-brand-green file:text-white"
             />
-          </div>
+            {video?.thumbnail_url && (
+              <p className="text-xs text-gray-500 mt-0.5">
+                Current thumbnail is kept unless you pick a new one.
+              </p>
+            )}
+          </FormField>
 
           <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
             <input
@@ -284,7 +327,9 @@ function VideoModal({ onClose, onSaved }) {
             Published
           </label>
 
-          {saveError && <p className="text-red-600 text-sm">{saveError}</p>}
+          {fieldErrors.non_field_errors && (
+            <p className="text-red-600 text-sm">{fieldErrors.non_field_errors[0]}</p>
+          )}
 
           <div className="flex gap-3 pt-2">
             <button
@@ -305,6 +350,16 @@ function VideoModal({ onClose, onSaved }) {
           </div>
         </form>
       </div>
+    </div>
+  )
+}
+
+function FormField({ label, error, children }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
+      {children}
+      {error && <p className="text-red-500 text-xs mt-0.5">{Array.isArray(error) ? error[0] : error}</p>}
     </div>
   )
 }

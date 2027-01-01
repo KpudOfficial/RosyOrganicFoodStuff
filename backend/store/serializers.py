@@ -4,6 +4,34 @@ from .media_urls import resolve_media_url
 from .models import Category, Product, Order, SiteSettings, Video, Subscriber
 
 
+class BlankableFileField(serializers.FileField):
+    """File serializer field that accepts an empty-string multipart part.
+
+    HTML forms resend untouched file inputs as blank parts; DRF's stock
+    FileField rejects those payloads outright ('The submitted data was not a
+    file'). Blank values pass through as None so write serializers can pop
+    them in validate() instead of failing the whole save.
+    """
+
+    def validate_empty_values(self, data):
+        if data == '' or data is None:
+            if self.required:
+                self.fail('required')
+            return (True, None)
+        return super().validate_empty_values(data)
+
+
+class BlankableImageField(BlankableFileField, serializers.ImageField):
+    """ImageFile variant of BlankableFileField."""
+
+
+def _pop_absent_file_fields(attrs, *field_names):
+    for field_name in field_names:
+        value = attrs.get(field_name)
+        if value is None or value == '':
+            attrs.pop(field_name, None)
+
+
 class CategorySerializer(serializers.ModelSerializer):
     class Meta:
         model = Category
@@ -29,12 +57,18 @@ class OrderSerializer(serializers.ModelSerializer):
 
 
 class SiteSettingsSerializer(serializers.ModelSerializer):
+    logo = BlankableImageField(required=False)
+    hero_image = BlankableImageField(required=False)
     logo_url = serializers.SerializerMethodField()
     hero_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = SiteSettings
         fields = '__all__'
+
+    def validate(self, attrs):
+        _pop_absent_file_fields(attrs, 'logo', 'hero_image')
+        return attrs
 
     def get_logo_url(self, obj):
         return resolve_media_url(obj.logo, self.context.get('request'))
@@ -75,28 +109,40 @@ class OrderStatusSerializer(serializers.ModelSerializer):
 
 
 class ProductWriteSerializer(serializers.ModelSerializer):
+    image = BlankableImageField(required=False)
+
     class Meta:
         model = Product
         fields = '__all__'
 
+    def validate(self, attrs):
+        _pop_absent_file_fields(attrs, 'image')
+        return attrs
+
 
 class VideoWriteSerializer(serializers.ModelSerializer):
+    video_file = BlankableFileField(required=False)
+    thumbnail = BlankableImageField(required=False)
+
     class Meta:
         model = Video
         fields = '__all__'
 
     def validate(self, attrs):
-        instance = self.instance
+        _pop_absent_file_fields(attrs, 'video_file', 'embed_url', 'thumbnail')
         video_file = attrs.get('video_file')
-        if video_file is None and instance is not None:
-            video_file = instance.video_file
         embed_url = attrs.get('embed_url')
-        if embed_url is None and instance is not None:
-            embed_url = instance.embed_url
         if video_file and embed_url:
             raise serializers.ValidationError(
                 'Provide either a video file or an embed URL, not both.'
             )
+        # A payload that explicitly supplies one video source is
+        # authoritative: force-clear the opposite side so editing a video can
+        # swap its source type instead of tripping the XOR check below.
+        if video_file:
+            attrs['embed_url'] = ''
+        if embed_url:
+            attrs['video_file'] = None
         return attrs
 
 

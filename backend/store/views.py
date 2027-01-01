@@ -112,7 +112,8 @@ class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        request.auth.delete()
+        if request.auth is not None:
+            request.auth.delete()
         return Response(status=drf_status.HTTP_204_NO_CONTENT)
 
 

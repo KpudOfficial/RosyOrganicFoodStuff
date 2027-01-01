@@ -1,0 +1,28 @@
+{
+  "id": "FEAT-002",
+  "type": "fix",
+  "description": "S2 white-screen-on-refresh and S3 Django-Admin-link failure — the code-class portions. Confirmed by production-mode local probing (recorded in .agents/tasks/live-defects-s1-s4/_baseline_repro.py output): every dashboard subroute serves the committed SPA shell with HTTP 200 and the hashed JS asset resolves (so the Django URL stack is sound for slash/no-slash dashboard paths), /admin/ -> 302 to /admin/login/?next=/admin/ and /admin/login/ -> 200 real admin HTML; the genuine defects are (a) bare '/admin' and '/api' fall through the negative-lookahead SPA catch-all (backend/config/urls.py line 70 excludes only the slashed prefixes) and serve the React shell where no route exists — a blank page, exactly the S3 symptom shape; and (b) frontend/src/App.jsx has exact route paths only and no catch-all, so '/dashboard/orders/' (trailing slash) or any unknown path renders nothing — a white screen inside a correctly served shell, the S2 symptom shape. Host/cache-shaped remainders (Cloudflare purge, apex DNS still pointing at the retired static frontend service documented in README/render.yaml) are recorded as user actions in the plan and USER-ACTIONS.md, not code diffs; render.yaml must NOT be edited.",
+  "status": "pending",
+  "steps": [
+    "Edit d:/DevProjects/auntyRose/backend/config/urls.py. Import RedirectView alongside TemplateView from django.views.generic. Immediately after the existing path('admin/', ...) and path('api/', ...) entries — before the static/media serve routes and the final SPA catch-all — add path('admin', RedirectView.as_view(url='/admin/', permanent=False)) and path('api', RedirectView.as_view(url='/api/', permanent=False)). Leave every other pattern, including the enumerated root-artifact regex and the SPA catch-all regex, byte-for-byte unchanged.",
+    "Edit d:/DevProjects/auntyRose/frontend/src/App.jsx. Inside the top-level <Routes>, after the RequireAuth/DashboardLayout route block, add a final catch-all route: <Route path=\"*\" element={<Navigate to=\"/\" replace />} /> so unknown paths render the store home instead of a blank screen. Do not reorder or alter the existing routes.",
+    "Edit d:/DevProjects/auntyRose/frontend/src/main.jsx. Between <BrowserRouter> and <AuthProvider>, insert a small component (e.g. function NormalizeTrailingSlash({ children }) using useLocation/useNavigate from react-router-dom) that renders children but, when location.pathname.length > 1 and location.pathname ends with '/', calls navigate(location.pathname.replace(/\\/+$/, ''), { replace: true }) and returns null for that render. This makes '/dashboard/orders/' (and any dashboard subroute with a trailing slash) render the matching route after refresh instead of a blank page.",
+    "Edit d:/DevProjects/auntyRose/scripts/probe_urls.py. Extend PROBES with: ('/dashboard/orders', 200, '/static/assets/'), ('/dashboard/orders/', 200, '/static/assets/'), ('/dashboard/products', 200, '/static/assets/'), ('/dashboard/products/', 200, '/static/assets/'), ('/dashboard/videos', 200, '/static/assets/'), ('/dashboard/videos/', 200, '/static/assets/'), ('/dashboard/site-content', 200, '/static/assets/'), ('/dashboard/site-content/', 200, '/static/assets/'), ('/dashboard/subscribers', 200, '/static/assets/'), ('/dashboard/subscribers/', 200, '/static/assets/'), ('/dashboard/', 200, '/static/assets/'), and redirect entries for ('/admin', 302, ...) and ('/api', 302, ...) asserting response['Location'] == '/admin/' and '/api/' respectively — extend the probe tuple handling with a Location-expectation variant (e.g. expectation starting with 'location:') while keeping the existing substring and 'text/css' behaviors untouched. Keep the existing probe entries exactly as they are.",
+    "Edit d:/DevProjects/auntyRose/README.md only in the deployment/DNS sections: state that production is a single-origin topology where the Django service (api.rosyorganicfoods.com and the apex rosyorganicfoods.com) serves both the API and the committed SPA, that the static frontend Render service is retired/optional, and that the apex Cloudflare CNAME must target rosy-organic-api.onrender.com. Do not change any local-development instructions.",
+    "Run the gates: cwd d:/DevProjects/auntyRose/backend PowerShell, $env:DJANGO_ENV='production'; .\\venv\\Scripts\\python.exe ..\\scripts\\probe_urls.py -> every line PASS and 'All probes passed.', exit 0; also .\\venv\\Scripts\\python.exe manage.py check -> no issues. cwd d:/DevProjects/auntyRose/frontend: npm run build -> success."
+  ],
+  "acceptance_criteria": [
+    "GET /admin returns HTTP 302 with Location '/admin/' (no longer the SPA shell) and GET /api returns HTTP 302 with Location '/api/'.",
+    "GET /admin/, /admin/login/, /api/products/, /api/dashboard/stats/ (401), and every /dashboard subroute — both slash variants — keep their previously verified statuses.",
+    "The extended scripts/probe_urls.py exits 0 asserting the full dashboard-subroute refresh matrix and both redirect entries.",
+    "The built SPA redirects trailing-slash dashboard URLs to their slash-less route and sends unknown paths to '/' instead of rendering nothing (npm run build succeeds).",
+    "render.yaml is untouched and README documents the single-origin topology."
+  ],
+  "verification": [
+    "cwd d:/DevProjects/auntyRose/backend, $env:DJANGO_ENV='production': .\\venv\\Scripts\\python.exe ..\\scripts\\probe_urls.py -> exit 0, 'All probes passed.'",
+    "cwd d:/DevProjects/auntyRose/backend: .\\venv\\Scripts\\python.exe manage.py check -> no issues.",
+    "cwd d:/DevProjects/auntyRose/frontend: npm run build -> completes without errors."
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}
