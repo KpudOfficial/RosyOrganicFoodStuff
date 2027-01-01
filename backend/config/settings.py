@@ -109,7 +109,16 @@ CORS_ALLOWED_ORIGINS = os.environ.get(
 ).split(',')
 
 # Email
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# In development (DEBUG=True) fall back to the console backend so order
+# notifications are printed to stdout instead of silently failing when
+# EMAIL_HOST_USER / EMAIL_HOST_PASSWORD are empty.  Production deployments
+# must set EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend in .env.
+_default_email_backend = (
+    'django.core.mail.backends.console.EmailBackend'
+    if DEBUG
+    else 'django.core.mail.backends.smtp.EmailBackend'
+)
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', _default_email_backend)
 EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.environ.get('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = True
