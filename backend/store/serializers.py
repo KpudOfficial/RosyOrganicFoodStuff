@@ -59,6 +59,8 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
 
 class VideoSerializer(serializers.ModelSerializer):
     video_type = serializers.SerializerMethodField()
+    thumbnail_url = serializers.SerializerMethodField()
+    video_file_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Video
@@ -70,6 +72,22 @@ class VideoSerializer(serializers.ModelSerializer):
         if obj.video_file:
             return 'file'
         return 'none'
+
+    def get_thumbnail_url(self, obj):
+        if obj.thumbnail:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.thumbnail.url)
+            return obj.thumbnail.url
+        return None
+
+    def get_video_file_url(self, obj):
+        if obj.video_file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.video_file.url)
+            return obj.video_file.url
+        return None
 
 
 # --- Dashboard serializers ---
@@ -91,6 +109,20 @@ class VideoWriteSerializer(serializers.ModelSerializer):
         model = Video
         fields = '__all__'
 
+    def validate(self, attrs):
+        instance = self.instance
+        video_file = attrs.get('video_file')
+        if video_file is None and instance is not None:
+            video_file = instance.video_file
+        embed_url = attrs.get('embed_url')
+        if embed_url is None and instance is not None:
+            embed_url = instance.embed_url
+        if video_file and embed_url:
+            raise serializers.ValidationError(
+                'Provide either a video file or an embed URL, not both.'
+            )
+        return attrs
+
 
 class SubscriberSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(
@@ -104,4 +136,5 @@ class SubscriberSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Subscriber
-        fields = ['name', 'email']
+        fields = ['id', 'name', 'email', 'subscribed_at', 'active']
+        read_only_fields = ['id', 'subscribed_at']

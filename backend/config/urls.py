@@ -1,8 +1,9 @@
 from django.contrib import admin
 from django.conf import settings
-from django.conf.urls.static import static
+from django.contrib.staticfiles import views as staticfiles_views
 from django.http import HttpResponse
-from django.urls import path, include
+from django.urls import path, include, re_path
+from django.views.static import serve as static_serve
 
 
 def robots_txt(request):
@@ -34,13 +35,11 @@ urlpatterns = [
     path('sitemap.xml', sitemap_xml),
 ]
 
-# Serve static files straight from their source locations (installed app
-# packages) instead of depending on collectstatic output surviving into the
-# runtime image. On hosts where the collected STATIC_ROOT directory is not
-# present at runtime, this keeps admin CSS/JS working. It is acceptable here
-# because static traffic is limited to the admin UI.
-from django.contrib.staticfiles.urls import staticfiles_urlpatterns  # noqa: E402
-urlpatterns += staticfiles_urlpatterns()
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Static/media fallback routes that work in production (DEBUG=False).
+# Whitenoise middleware remains the primary static server when STATIC_ROOT
+# is populated; these routes guarantee admin CSS/JS and uploaded media still
+# serve from the staticfiles finders and MEDIA_ROOT when it is not.
+urlpatterns += [
+    re_path(r'^static/(?P<path>.*)$', staticfiles_views.serve, {'insecure': True}),
+    re_path(r'^media/(?P<path>.*)$', static_serve, {'document_root': settings.MEDIA_ROOT}),
+]

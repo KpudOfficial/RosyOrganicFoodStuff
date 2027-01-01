@@ -130,19 +130,27 @@ STATICFILES_DIRS = [
     str(Path(_django.__file__).resolve().parent / 'contrib' / 'admin' / 'static'),
 ]
 
-# Plain compressed storage (not manifest) — avoids missing-manifest errors
-# when files are collected fresh on every Render build.
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
+# Storage backends (Django 5.1 STORAGES setting; STATICFILES_STORAGE /
+# DEFAULT_FILE_STORAGE are ignored). Plain compressed staticfiles storage
+# (not manifest) avoids missing-manifest errors when files are collected
+# fresh on every build; media goes to Cloudinary only when CLOUDINARY_URL
+# is configured.
+STORAGES = {
+    'default': {
+        'BACKEND': (
+            'cloudinary_storage.storage.MediaCloudinaryStorage'
+            if CLOUDINARY_URL
+            else 'django.core.files.storage.FileSystemStorage'
+        ),
+    },
+    'staticfiles': {
+        'BACKEND': 'whitenoise.storage.CompressedStaticFilesStorage',
+    },
+}
 
 # Media files
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
-
-# Cloudinary storage (optional — falls back to local media if CLOUDINARY_URL is unset)
-if CLOUDINARY_URL:
-    DEFAULT_FILE_STORAGE = 'cloudinary_storage.storage.MediaCloudinaryStorage'
-
-CLOUDINARY_STORAGE = {'CLOUDINARY_URL': CLOUDINARY_URL}
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -156,6 +164,7 @@ if IS_PRODUCTION:
         *_cors_origins_env,
         'https://rosyorganicfoods.com',
         'https://www.rosyorganicfoods.com',
+        'https://rosyorganicfoods.onrender.com',
     })
 else:
     CORS_ALLOWED_ORIGINS = _cors_origins_env
