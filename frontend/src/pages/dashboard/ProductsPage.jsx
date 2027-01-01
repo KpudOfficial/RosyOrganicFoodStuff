@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getProducts, getCategories } from '../../api/products'
 import { createProduct, updateProduct, deleteProduct } from '../../api/dashboard'
+import { usableMedia } from '../../utils/media'
 
 export default function ProductsPage() {
   const [products, setProducts] = useState([])
@@ -91,12 +92,14 @@ export default function ProductsPage() {
         <p className="text-gray-500 text-center py-16">No products yet. Add one above.</p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {products.map((p) => (
+          {products.map((p) => {
+            const imgSrc = usableMedia(p.image_url, p.image)
+            return (
             <div key={p.id} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
               <div className="flex items-center gap-3">
-                {(p.image_url || p.image) ? (
+                {imgSrc ? (
                   <img
-                    src={p.image_url || p.image}
+                    src={imgSrc}
                     alt={p.name}
                     className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                   />
@@ -144,7 +147,8 @@ export default function ProductsPage() {
                 </button>
               </div>
             </div>
-          ))}
+            )
+          })}
         </div>
       )}
 

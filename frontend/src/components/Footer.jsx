@@ -63,7 +63,7 @@ export default function Footer() {
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <img src="/tiktok.webp" alt="TikTok" className="w-5 h-5 object-contain" />
+                  <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" />
                   TikTok: @rosyfoodsorganic
                 </a>
               </li>

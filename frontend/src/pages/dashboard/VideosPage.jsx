@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react'
 import { getDashboardVideos, createVideo, updateVideo, deleteVideo } from '../../api/dashboard'
+import { usableMedia } from '../../utils/media'
 
 function sourceTypeBadge(video) {
   if (video.video_file) return { label: 'Uploaded', cls: 'bg-purple-100 text-purple-700' }
@@ -89,12 +90,13 @@ export default function VideosPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {videos.map((v) => {
             const badge = sourceTypeBadge(v)
+            const thumbSrc = usableMedia(v.thumbnail_url, v.thumbnail)
             return (
               <div key={v.id} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
                 <div className="flex items-center gap-3">
-                  {(v.thumbnail_url || v.thumbnail) ? (
+                  {thumbSrc ? (
                     <img
-                      src={v.thumbnail_url || v.thumbnail}
+                      src={thumbSrc}
                       alt={v.title}
                       className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                     />

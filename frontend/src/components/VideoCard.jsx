@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import { usableMedia } from '../utils/media'
 
 function getEmbedUrl(url) {
   if (!url) return null
@@ -24,6 +25,8 @@ function getEmbedUrl(url) {
 
 export default function VideoCard({ video }) {
   const embedUrl = video.video_type === 'embed' ? getEmbedUrl(video.embed_url) : null
+  const thumbnailSrc = usableMedia(video.thumbnail_url, video.thumbnail)
+  const videoSrc = usableMedia(video.video_file_url, video.video_file)
 
   return (
     <div className="bg-brand-cream rounded-xl shadow-md overflow-hidden">
@@ -40,9 +43,9 @@ export default function VideoCard({ video }) {
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4">
-              {(video.thumbnail_url || video.thumbnail) && (
+              {thumbnailSrc && (
                 <img
-                  src={video.thumbnail_url || video.thumbnail}
+                  src={thumbnailSrc}
                   alt={video.title}
                   className="max-h-32 rounded"
                 />
@@ -61,9 +64,9 @@ export default function VideoCard({ video }) {
           <video
             controls
             className="w-full h-full"
-            poster={video.thumbnail_url || video.thumbnail || undefined}
+            poster={thumbnailSrc || undefined}
           >
-            <source src={video.video_file_url || video.video_file} />
+            {videoSrc && <source src={videoSrc} />}
           </video>
         ) : null}
       </div>
