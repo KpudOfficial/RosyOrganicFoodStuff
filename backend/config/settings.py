@@ -30,6 +30,7 @@ if IS_PRODUCTION:
         '.onrender.com',
         'rosyorganicfoods.com',
         'www.rosyorganicfoods.com',
+        'api.rosyorganicfoods.com',
     })
 else:
     ALLOWED_HOSTS = _allowed_hosts_env
@@ -118,7 +119,7 @@ USE_TZ = True
 
 
 # Static files
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 # Guarantee that the Django admin's own CSS/JS is always collected,
