@@ -4,8 +4,8 @@ import { getOrder, updateOrderStatus } from '../../api/dashboard'
 
 const DELIVERY_LABELS = {
   pickup: 'Pickup',
-  local_delivery: 'Local Delivery',
-  international_shipping: 'International Shipping',
+  local: 'Local Delivery',
+  international: 'International Delivery',
 }
 
 export default function OrderDetailPage() {

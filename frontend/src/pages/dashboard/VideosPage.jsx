@@ -92,9 +92,9 @@ export default function VideosPage() {
             return (
               <div key={v.id} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
                 <div className="flex items-center gap-3">
-                  {v.thumbnail ? (
+                  {(v.thumbnail_url || v.thumbnail) ? (
                     <img
-                      src={v.thumbnail}
+                      src={v.thumbnail_url || v.thumbnail}
                       alt={v.title}
                       className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                     />

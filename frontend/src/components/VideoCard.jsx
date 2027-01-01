@@ -38,8 +38,12 @@ export default function VideoCard({ video }) {
             />
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4">
-              {video.thumbnail && (
-                <img src={video.thumbnail} alt={video.title} className="max-h-32 rounded" />
+              {(video.thumbnail_url || video.thumbnail) && (
+                <img
+                  src={video.thumbnail_url || video.thumbnail}
+                  alt={video.title}
+                  className="max-h-32 rounded"
+                />
               )}
               <a
                 href={video.embed_url}
@@ -52,8 +56,12 @@ export default function VideoCard({ video }) {
             </div>
           )
         ) : video.video_type === 'file' ? (
-          <video controls className="w-full h-full" poster={video.thumbnail || undefined}>
-            <source src={video.video_file} />
+          <video
+            controls
+            className="w-full h-full"
+            poster={video.thumbnail_url || video.thumbnail || undefined}
+          >
+            <source src={video.video_file_url || video.video_file} />
           </video>
         ) : null}
       </div>

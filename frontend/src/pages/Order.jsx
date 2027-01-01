@@ -61,7 +61,7 @@ export default function Order() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-gray-700 font-medium hover:text-gray-900 transition-colors"
           >
-            <img src="/tiktokpng.webp" alt="TikTok" className="w-5 h-5 object-contain" /> @rosybaby247
+            <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosybaby247
           </a>
         </div>
       </div>

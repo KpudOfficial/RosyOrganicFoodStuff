@@ -94,9 +94,9 @@ export default function ProductsPage() {
           {products.map((p) => (
             <div key={p.id} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
               <div className="flex items-center gap-3">
-                {p.image ? (
+                {(p.image_url || p.image) ? (
                   <img
-                    src={p.image}
+                    src={p.image_url || p.image}
                     alt={p.name}
                     className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                   />

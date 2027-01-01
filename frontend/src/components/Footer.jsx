@@ -67,7 +67,7 @@ export default function Footer() {
                 </a>
               </li>
               <li className="flex items-center gap-1">
-                <img src="/location.webp" alt="TikTok" className="w-5 h-5 object-contain" /> 
+                <img src="/location.webp" alt="Location" className="w-5 h-5 object-contain" />
                 Food Market, Bamenda, Mankon, Cameroon
               </li>
             </ul>
