@@ -1,6 +1,8 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createOrder } from '../api/orders'
+import useProducts from '../hooks/useProducts'
+import { getCategories } from '../api/products'
 
 const DELIVERY_TYPES = [
   { value: 'pickup', label: 'Pickup (at our market)' },
@@ -17,44 +19,128 @@ const INITIAL_FORM = {
   country: '',
   city: '',
   delivery_type: 'pickup',
-  products_requested: '',
   quantity_notes: '',
   preferred_currency: 'XAF',
 }
 
 export default function OrderForm() {
   const [searchParams] = useSearchParams()
-  const [form, setForm] = useState(() => {
-    const productParam = searchParams.get('product')
-    return {
-      ...INITIAL_FORM,
-      products_requested: productParam ? productParam : '',
-    }
-  })
+  const { products, loading, error } = useProducts()
+  const [form, setForm] = useState(INITIAL_FORM)
+  const [categories, setCategories] = useState({}) // {categoryId: name}
+  const [selected, setSelected] = useState({}) // {productId: quantity}
+  const [manualProducts, setManualProducts] = useState('') // fallback free text
   const [status, setStatus] = useState(null) // 'success' | 'error' | null
+  const [fieldError, setFieldError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // Update products_requested if query param changes
+  const productsAvailable = !loading && !error && products.length > 0
+
+  // Category labels for grouping (id -> name)
+  useEffect(() => {
+    getCategories()
+      .then((res) => {
+        const map = {}
+        res.data.forEach((c) => {
+          map[c.id] = c.name
+        })
+        setCategories(map)
+      })
+      .catch(() => {})
+  }, [])
+
+  // ?product=<name> prefill: check the matching product's checkbox,
+  // or fall back to the free-text area when no product matches.
   useEffect(() => {
     const productParam = searchParams.get('product')
-    if (productParam) {
-      setForm((prev) => ({ ...prev, products_requested: productParam }))
+    if (!productParam || loading) return
+    if (error || products.length === 0) {
+      setManualProducts((prev) => (prev ? prev : productParam))
+      return
     }
-  }, [searchParams])
+    const match = products.find((p) => p.name === productParam)
+    if (match) {
+      setSelected((prev) =>
+        prev[match.id] !== undefined ? prev : { ...prev, [match.id]: 1 }
+      )
+    } else {
+      setManualProducts((prev) => (prev ? prev : productParam))
+    }
+  }, [searchParams, loading, error, products])
+
+  // Group products by category label, preserving the API's name-sorted order
+  const groups = useMemo(() => {
+    const grouped = new Map()
+    products.forEach((p) => {
+      const label = categories[p.category] || 'Other'
+      if (!grouped.has(label)) grouped.set(label, [])
+      grouped.get(label).push(p)
+    })
+    return Array.from(grouped.entries())
+  }, [products, categories])
 
   function handleChange(e) {
     const { name, value } = e.target
     setForm((prev) => ({ ...prev, [name]: value }))
   }
 
+  function toggleProduct(product) {
+    setSelected((prev) => {
+      const next = { ...prev }
+      if (next[product.id] !== undefined) {
+        delete next[product.id]
+      } else {
+        next[product.id] = 1
+      }
+      return next
+    })
+  }
+
+  function handleQuantityChange(product, value) {
+    const qty = Math.max(1, Number(value) || 1)
+    setSelected((prev) => ({ ...prev, [product.id]: qty }))
+  }
+
   async function handleSubmit(e) {
     e.preventDefault()
     setSubmitting(true)
     setStatus(null)
+    setFieldError(null)
+
+    const notes = form.quantity_notes.trim()
+    let productsRequested
+    if (productsAvailable) {
+      const lines = []
+      products.forEach((p) => {
+        const qty = selected[p.id]
+        if (qty !== undefined) {
+          lines.push(`${p.name} — ${qty} × ${p.selling_unit || 'item'}`)
+        }
+      })
+      productsRequested = lines.join('\n')
+    } else {
+      productsRequested = manualProducts.trim()
+    }
+    if (notes) {
+      productsRequested = productsRequested
+        ? `${productsRequested}\nNotes/other: ${notes}`
+        : `Notes/other: ${notes}`
+    }
+
+    if (!productsRequested) {
+      setFieldError(
+        'Please select at least one product or tell us what you need.'
+      )
+      setSubmitting(false)
+      return
+    }
+
     try {
-      await createOrder(form)
+      await createOrder({ ...form, products_requested: productsRequested })
       setStatus('success')
       setForm(INITIAL_FORM)
+      setSelected({})
+      setManualProducts('')
     } catch {
       setStatus('error')
     } finally {
@@ -196,26 +282,111 @@ export default function OrderForm() {
           </select>
         </div>
 
-        {/* Products Interested In */}
+        {/* Products — checkbox grid when the list is available */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Products Interested In <span className="text-red-500">*</span>
+            What would you like? <span className="text-red-500">*</span>
           </label>
-          <textarea
-            name="products_requested"
-            value={form.products_requested}
-            onChange={handleChange}
-            required
-            rows={3}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-green"
-            placeholder="e.g. egusi, irish potatoes, mudfish..."
-          />
+
+          {loading && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="bg-white border border-gray-200 rounded-lg px-3 py-2 flex items-center gap-3 animate-pulse"
+                >
+                  <div className="h-4 w-4 bg-gray-200 rounded" />
+                  <div className="h-3 bg-gray-200 rounded w-2/3" />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {!loading && !productsAvailable && (
+            <div>
+              <p className="text-sm text-gray-500 mb-2">
+                Our product list is loading/unavailable — type your order below
+              </p>
+              <textarea
+                name="products_requested"
+                value={manualProducts}
+                onChange={(e) => setManualProducts(e.target.value)}
+                rows={3}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-green"
+                placeholder="e.g. egusi, irish potatoes, mudfish..."
+              />
+            </div>
+          )}
+
+          {productsAvailable && (
+            <div className="space-y-4">
+              {groups.map(([label, items]) => (
+                <div key={label}>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-gray-400 mb-2">
+                    {label}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {items.map((p) => {
+                      const checked = selected[p.id] !== undefined
+                      const outOfStock = !p.in_stock
+                      return (
+                        <div
+                          key={p.id}
+                          data-testid="product-option"
+                          className={`bg-white border rounded-lg px-3 py-2 flex items-center gap-3 ${
+                            checked ? 'border-brand-green' : 'border-gray-200'
+                          } ${outOfStock ? 'opacity-60' : ''}`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleProduct(p)}
+                            disabled={outOfStock}
+                            className="h-4 w-4 border-gray-300 rounded accent-brand-green focus:ring-brand-green focus:outline-none"
+                          />
+                          <span className="flex-1 min-w-0">
+                            <span className="block text-sm font-medium text-gray-800 truncate">
+                              {p.name}
+                            </span>
+                            <span className="block text-xs text-gray-500">
+                              {p.selling_unit || 'item'} —{' '}
+                              {Number(p.price).toLocaleString()} FCFA
+                            </span>
+                          </span>
+                          {outOfStock ? (
+                            <span className="text-gray-400 text-xs">
+                              Out of stock
+                            </span>
+                          ) : checked ? (
+                            <input
+                              type="number"
+                              min={1}
+                              value={selected[p.id]}
+                              onChange={(e) =>
+                                handleQuantityChange(p, e.target.value)
+                              }
+                              aria-label={`Quantity for ${p.name}`}
+                              className="w-16 border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+                            />
+                          ) : null}
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {fieldError && (
+            <p className="text-red-500 text-sm mt-2">{fieldError}</p>
+          )}
         </div>
 
         {/* Quantity / Notes */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-1">
-            Quantity / Notes
+            Anything else? (unlisted items or notes)
           </label>
           <textarea
             name="quantity_notes"
