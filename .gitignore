@@ -21,5 +21,3 @@ Thumbs.db
 # IDE
 .vscode/
 .idea/
-# Collected static files (generated at build time)
-backend/staticfiles/
