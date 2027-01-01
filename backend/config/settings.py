@@ -120,7 +120,18 @@ USE_TZ = True
 # Static files
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
-STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+
+# Guarantee that the Django admin's own CSS/JS is always collected,
+# independent of app staticfile finders (Render builds collected 0 files
+# without this explicit source).
+import django as _django
+STATICFILES_DIRS = [
+    str(Path(_django.__file__).resolve().parent / 'contrib' / 'admin' / 'static'),
+]
+
+# Plain compressed storage (not manifest) — avoids missing-manifest errors
+# when files are collected fresh on every Render build.
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 
 # Media files
 MEDIA_URL = '/media/'

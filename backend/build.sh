@@ -4,9 +4,10 @@ set -o errexit
 
 pip install -r requirements.txt
 
-# Ensure the staticfiles directory exists before collecting
 mkdir -p staticfiles
 
-DJANGO_SETTINGS_MODULE=config.settings python manage.py collectstatic --no-input --clear
+python manage.py collectstatic --no-input --clear
+echo "==> Collected static files:"
+ls staticfiles || true
 
-DJANGO_SETTINGS_MODULE=config.settings python manage.py migrate
+python manage.py migrate
