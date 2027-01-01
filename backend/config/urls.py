@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib.staticfiles import views as staticfiles_views
 from django.http import HttpResponse
 from django.urls import path, include, re_path
+from django.views.generic import TemplateView
 from django.views.static import serve as static_serve
 
 
@@ -42,4 +43,16 @@ urlpatterns = [
 urlpatterns += [
     re_path(r'^static/(?P<path>.*)$', staticfiles_views.serve, {'insecure': True}),
     re_path(r'^media/(?P<path>.*)$', static_serve, {'document_root': settings.MEDIA_ROOT}),
+]
+
+# Final SPA catch-all: every path that is not an API, admin, static, media,
+# robots.txt or sitemap.xml request (including '', trailing-slash variants,
+# and unknown junk paths) serves the committed React shell from
+# backend/templates/spa/index.html so deep links like /dashboard/login
+# resolve on this single origin.
+urlpatterns += [
+    re_path(
+        r'^(?!(?:api/|admin/|static/|media/|robots\.txt$|sitemap\.xml$)).*$',
+        TemplateView.as_view(template_name='spa/index.html'),
+    ),
 ]

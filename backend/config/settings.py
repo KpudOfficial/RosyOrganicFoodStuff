@@ -73,7 +73,7 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        'DIRS': [BASE_DIR / 'templates'],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
@@ -126,9 +126,12 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # independent of app staticfile finders (Render builds collected 0 files
 # without this explicit source).
 import django as _django
-STATICFILES_DIRS = [
+STATICFILES_DIRS = list(dict.fromkeys([
     str(Path(_django.__file__).resolve().parent / 'contrib' / 'admin' / 'static'),
-]
+    # Committed synced copy of the built React SPA, served from this same
+    # origin under /static/assets/... (populated by scripts/sync-spa).
+    str(BASE_DIR / 'spa' / 'static'),
+]))
 
 # Storage backends (Django 5.1 STORAGES setting; STATICFILES_STORAGE /
 # DEFAULT_FILE_STORAGE are ignored). Plain compressed staticfiles storage
@@ -168,6 +171,15 @@ if IS_PRODUCTION:
     })
 else:
     CORS_ALLOWED_ORIGINS = _cors_origins_env
+
+# Same-origin CSRF trust for the production domains that submit dashboard
+# login/order forms against this Django service.
+if IS_PRODUCTION:
+    CSRF_TRUSTED_ORIGINS = [
+        'https://rosyorganicfoods.com',
+        'https://www.rosyorganicfoods.com',
+        'https://api.rosyorganicfoods.com',
+    ]
 
 # Production security settings
 if IS_PRODUCTION:

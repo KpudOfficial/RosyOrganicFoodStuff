@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import useVideos from '../hooks/useVideos'
 import VideoCard from './VideoCard'
 
@@ -10,8 +11,18 @@ export default function VideoSection() {
   return (
     <section className="bg-brand-cream py-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-gray-800 mb-2 text-center">Watch Us in Action</h2>
-        <p className="text-gray-500 text-center mb-10">See our fresh organic produce and market life</p>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-10">
+          <div className="text-center sm:text-left">
+            <h2 className="text-3xl font-bold text-gray-800 mb-2">Watch Us in Action</h2>
+            <p className="text-gray-500">See our fresh organic produce and market life</p>
+          </div>
+          <Link
+            to="/order"
+            className="inline-flex items-center justify-center bg-brand-green text-white font-semibold px-8 py-3 rounded-lg hover:bg-green-700 transition-colors"
+          >
+            Order Fresh Produce
+          </Link>
+        </div>
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -35,13 +46,13 @@ export default function VideoSection() {
 
         <div className="text-center mt-8">
           <a
-            href="https://www.tiktok.com/@rosybaby247"
+            href="https://www.tiktok.com/@rosyfoodsorganic"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-gray-900 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors"
           >
             <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" />
-            Follow @rosybaby247
+            Follow @rosyfoodsorganic
           </a>
         </div>
       </div>

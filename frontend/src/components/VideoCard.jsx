@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 function getEmbedUrl(url) {
   if (!url) return null
 
@@ -71,6 +73,14 @@ export default function VideoCard({ video }) {
         {video.description && (
           <p className="text-gray-500 text-sm">{video.description}</p>
         )}
+        <div className="mt-3">
+          <Link
+            to="/order"
+            className="inline-flex items-center bg-brand-green text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+          >
+            Order Now
+          </Link>
+        </div>
       </div>
     </div>
   )

@@ -6,6 +6,7 @@ const navLinks = [
   { to: '/products', label: 'Products' },
   { to: '/about', label: 'About' },
   { to: '/order', label: 'Order' },
+  { to: '/dashboard/login', label: 'Vendor Login' },
 ]
 
 export default function Footer() {
@@ -57,13 +58,13 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href="https://www.tiktok.com/@rosybaby247"
+                  href="https://www.tiktok.com/@rosyfoodsorganic"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" />
-                  TikTok: @rosybaby247
+                  <img src="/tiktok.webp" alt="TikTok" className="w-5 h-5 object-contain" />
+                  TikTok: @rosyfoodsorganic
                 </a>
               </li>
               <li className="flex items-center gap-1">

@@ -56,12 +56,12 @@ export default function Order() {
         <div className="text-center mt-12">
           <p className="text-gray-500 mb-3">See our products on TikTok</p>
           <a
-            href="https://www.tiktok.com/@rosybaby247"
+            href="https://www.tiktok.com/@rosyfoodsorganic"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-gray-700 font-medium hover:text-gray-900 transition-colors"
           >
-            <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosybaby247
+            <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosyfoodsorganic
           </a>
         </div>
       </div>

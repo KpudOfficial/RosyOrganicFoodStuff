@@ -22,7 +22,7 @@ const LOCAL_BUSINESS_LD = {
     latitude: 5.9595,
     longitude: 10.1457,
   },
-  sameAs: ['https://www.tiktok.com/@rosybaby247'],
+  sameAs: ['https://www.tiktok.com/@rosyfoodsorganic'],
 }
 
 export default function About() {
@@ -100,12 +100,12 @@ export default function About() {
                       <img src="/whatsapppng.webp" alt="WhatsApp" className="w-5 h-5 object-contain" /> +237 675 827 303 (WhatsApp)
                     </a>
                     <a
-                      href="https://www.tiktok.com/@rosybaby247"
+                      href="https://www.tiktok.com/@rosyfoodsorganic"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-brand-green font-medium hover:underline"
                     >
-                      <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosybaby247 on TikTok
+                      <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosyfoodsorganic on TikTok
                     </a>
                   </div>
                 </div>
