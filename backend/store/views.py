@@ -243,6 +243,7 @@ class SubscribeView(APIView):
         if not serializer.is_valid():
             return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
         subscriber = serializer.save()
+        email_sent = False
         try:
             send_mail(
                 subject='Welcome to Rosy Organic Foodstuff! 🌿',
@@ -265,9 +266,16 @@ class SubscribeView(APIView):
                 recipient_list=[subscriber.email],
                 fail_silently=False,
             )
+            email_sent = True
         except Exception as exc:
             logger.error('Failed to send welcome email to %s: %s', subscriber.email, exc)
-        return Response({'detail': 'Subscribed successfully!'}, status=drf_status.HTTP_201_CREATED)
+        return Response(
+            {
+                'detail': 'Subscribed successfully!',
+                'email_sent': email_sent,
+            },
+            status=drf_status.HTTP_201_CREATED,
+        )
 
 
 class SubscriberListView(APIView):
@@ -276,6 +284,4 @@ class SubscriberListView(APIView):
     def get(self, request):
         qs = Subscriber.objects.all().order_by('-subscribed_at')
         serializer = SubscriberSerializer(qs, many=True)
-        # Include extra fields for the dashboard view
-        data = list(qs.values('id', 'name', 'email', 'subscribed_at', 'active'))
-        return Response(data)
+        return Response(serializer.data)
