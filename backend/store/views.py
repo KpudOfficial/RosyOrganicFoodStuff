@@ -169,7 +169,14 @@ class ProductDashboardListCreateView(APIView):
     def post(self, request):
         serializer = ProductWriteSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
-            serializer.save()
+            try:
+                serializer.save()
+            except Exception:
+                logger.exception('Dashboard save failed for %s', request.path)
+                return Response(
+                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    status=drf_status.HTTP_400_BAD_REQUEST,
+                )
             return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
         return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
 
@@ -181,7 +188,14 @@ class ProductDashboardDetailView(APIView):
         product = get_object_or_404(Product, pk=pk)
         serializer = ProductWriteSerializer(product, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():
-            serializer.save()
+            try:
+                serializer.save()
+            except Exception:
+                logger.exception('Dashboard save failed for %s', request.path)
+                return Response(
+                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    status=drf_status.HTTP_400_BAD_REQUEST,
+                )
             return Response(serializer.data)
         return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
 
@@ -202,7 +216,14 @@ class VideoDashboardListCreateView(APIView):
     def post(self, request):
         serializer = VideoWriteSerializer(data=request.data, context={'request': request})
         if serializer.is_valid():
-            serializer.save()
+            try:
+                serializer.save()
+            except Exception:
+                logger.exception('Dashboard save failed for %s', request.path)
+                return Response(
+                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    status=drf_status.HTTP_400_BAD_REQUEST,
+                )
             return Response(serializer.data, status=drf_status.HTTP_201_CREATED)
         return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
 
@@ -214,7 +235,14 @@ class VideoDashboardDetailView(APIView):
         video = get_object_or_404(Video, pk=pk)
         serializer = VideoWriteSerializer(video, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():
-            serializer.save()
+            try:
+                serializer.save()
+            except Exception:
+                logger.exception('Dashboard save failed for %s', request.path)
+                return Response(
+                    {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                    status=drf_status.HTTP_400_BAD_REQUEST,
+                )
             return Response(serializer.data)
         return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
 
@@ -231,7 +259,14 @@ class SiteSettingsUpdateView(APIView):
         instance = SiteSettings.get_solo()
         serializer = SiteSettingsSerializer(instance, data=request.data, partial=True, context={'request': request})
         serializer.is_valid(raise_exception=True)
-        serializer.save()
+        try:
+            serializer.save()
+        except Exception:
+            logger.exception('Dashboard save failed for %s', request.path)
+            return Response(
+                {'non_field_errors': ['Save failed — the media upload was rejected. Retry, or save without the file and re-add it from the admin.']},
+                status=drf_status.HTTP_400_BAD_REQUEST,
+            )
         return Response(serializer.data)
 
 

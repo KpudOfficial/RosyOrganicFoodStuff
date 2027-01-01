@@ -45,6 +45,20 @@ urlpatterns += [
     re_path(r'^media/(?P<path>.*)$', static_serve, {'document_root': settings.MEDIA_ROOT}),
 ]
 
+# Root-level SPA public artifacts (favicon and social/contact icons) that
+# the built frontend references with root-relative srcs such as
+# /tiktok.png. They are synced into backend/spa/static by scripts/sync-spa
+# and would otherwise fall into the SPA catch-all below, which serves the
+# HTML shell with the wrong MIME type. Enumerated exhaustively on purpose.
+urlpatterns += [
+    re_path(
+        r'^(?P<path>favicon\.svg|tiktok\.png|tiktok\.webp|tiktok-alt\.webp|tiktok\.svg'
+        r'|facebookpng\.png|whatsapppng\.webp|location\.webp|rosylogo\.jpeg)$',
+        static_serve,
+        {'document_root': settings.BASE_DIR / 'spa' / 'static'},
+    ),
+]
+
 # Final SPA catch-all: every path that is not an API, admin, static, media,
 # robots.txt or sitemap.xml request (including '', trailing-slash variants,
 # and unknown junk paths) serves the committed React shell from

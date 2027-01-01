@@ -141,7 +141,7 @@ STATICFILES_DIRS = list(dict.fromkeys([
 STORAGES = {
     'default': {
         'BACKEND': (
-            'cloudinary_storage.storage.MediaCloudinaryStorage'
+            'store.storage.TypedMediaCloudinaryStorage'
             if CLOUDINARY_URL
             else 'django.core.files.storage.FileSystemStorage'
         ),
@@ -158,7 +158,7 @@ STORAGES = {
 # take the local-copy path instead of raising AttributeError.
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedStaticFilesStorage'
 DEFAULT_FILE_STORAGE = (
-    'cloudinary_storage.storage.MediaCloudinaryStorage'
+    'store.storage.TypedMediaCloudinaryStorage'
     if CLOUDINARY_URL
     else 'django.core.files.storage.FileSystemStorage'
 )

@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
+from .media_urls import resolve_media_url
 from .models import Category, Product, Order, SiteSettings, Video, Subscriber
 
 
@@ -17,12 +18,7 @@ class ProductSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_image_url(self, obj):
-        if obj.image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        return None
+        return resolve_media_url(obj.image, self.context.get('request'))
 
 
 class OrderSerializer(serializers.ModelSerializer):
@@ -41,20 +37,10 @@ class SiteSettingsSerializer(serializers.ModelSerializer):
         fields = '__all__'
 
     def get_logo_url(self, obj):
-        if obj.logo:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.logo.url)
-            return obj.logo.url
-        return None
+        return resolve_media_url(obj.logo, self.context.get('request'))
 
     def get_hero_image_url(self, obj):
-        if obj.hero_image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.hero_image.url)
-            return obj.hero_image.url
-        return None
+        return resolve_media_url(obj.hero_image, self.context.get('request'))
 
 
 class VideoSerializer(serializers.ModelSerializer):
@@ -74,20 +60,10 @@ class VideoSerializer(serializers.ModelSerializer):
         return 'none'
 
     def get_thumbnail_url(self, obj):
-        if obj.thumbnail:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.thumbnail.url)
-            return obj.thumbnail.url
-        return None
+        return resolve_media_url(obj.thumbnail, self.context.get('request'))
 
     def get_video_file_url(self, obj):
-        if obj.video_file:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.video_file.url)
-            return obj.video_file.url
-        return None
+        return resolve_media_url(obj.video_file, self.context.get('request'))
 
 
 # --- Dashboard serializers ---
