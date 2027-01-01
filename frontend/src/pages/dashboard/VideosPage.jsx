@@ -32,9 +32,7 @@ export default function VideosPage() {
 
   async function handleTogglePublished(video) {
     try {
-      const fd = new FormData()
-      fd.append('published', !video.published)
-      await updateVideo(video.id, fd)
+      await updateVideo(video.id, { published: !video.published })
       fetchVideos()
     } catch {
       alert('Failed to update video.')

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { getSiteSettings } from '../../api/settings'
 import { updateSiteSettings } from '../../api/dashboard'
 
@@ -21,7 +21,7 @@ export default function SiteContentPage() {
   const logoRef = useRef(null)
   const heroImageRef = useRef(null)
 
-  useEffect(() => {
+  const fetchSettings = useCallback(() => {
     setLoading(true)
     setError('')
     getSiteSettings()
@@ -38,6 +38,10 @@ export default function SiteContentPage() {
       .catch(() => setError('Failed to load site settings.'))
       .finally(() => setLoading(false))
   }, [])
+
+  useEffect(() => {
+    fetchSettings()
+  }, [fetchSettings])
 
   function showToast(msg, type = 'success') {
     setToastMsg(msg)
@@ -84,6 +88,12 @@ export default function SiteContentPage() {
     return (
       <div className="flex flex-col items-center justify-center h-64 gap-3">
         <p className="text-red-600">{error}</p>
+        <button
+          onClick={fetchSettings}
+          className="px-4 py-2 bg-brand-green text-white rounded-lg text-sm hover:bg-green-800"
+        >
+          Retry
+        </button>
       </div>
     )
   }
