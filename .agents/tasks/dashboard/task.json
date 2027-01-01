@@ -1,0 +1,7 @@
+{
+  "task_id": "task-rosy-dashboard",
+  "task_description": "Add a protected vendor dashboard to Rosy Organic Foodstuff: token-auth backend endpoints for orders/products/videos/site-settings management, plus a React dashboard UI with login, sidebar layout, and CRUD pages. Public site routes and the public order endpoint are untouched.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

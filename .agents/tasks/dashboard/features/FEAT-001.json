@@ -1,0 +1,63 @@
+{
+  "id": "FEAT-001",
+  "type": "feat",
+  "description": "Backend: add django-jazzmin, DRF token auth, and all dashboard API endpoints. Touches requirements.txt, settings.py, store/serializers.py, store/views.py, store/urls.py. Does NOT touch any existing public views or OrderCreateView.",
+  "status": "completed",
+  "steps": [
+    "1. In backend/requirements.txt, append the line: django-jazzmin>=2.0,<3.0",
+
+    "2. In backend/config/settings.py — INSTALLED_APPS: insert 'jazzmin' as the FIRST entry (before 'django.contrib.admin'). Then insert 'rest_framework.authtoken' after 'rest_framework'. The _cloudinary_apps splice must stay where it is; only reorder the static entries.",
+
+    "3. In backend/config/settings.py — replace the REST_FRAMEWORK dict with: {'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'], 'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.TokenAuthentication', 'rest_framework.authentication.SessionAuthentication'], 'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly']}",
+
+    "4. In backend/config/settings.py — add at the bottom: JAZZMIN_SETTINGS = {'site_title': 'Rosy Organic Admin', 'site_header': 'Rosy Organic Foodstuff', 'site_brand': 'Rosy Organic', 'welcome_sign': 'Welcome to Rosy Organic Foodstuff Admin', 'copyright': 'Rosy Organic Foodstuff', 'show_ui_builder': False}",
+
+    "5. Run: cd d:\\DevProjects\\auntyRose\\backend && pip install -r requirements.txt (installs jazzmin into venv). Then python manage.py migrate (creates authtoken_token table). Then python manage.py check (must pass).",
+
+    "6. In backend/store/serializers.py, add three new serializers after the existing ones: (a) OrderStatusSerializer(ModelSerializer) for Order, fields=['id','status']. (b) ProductWriteSerializer(ModelSerializer) for Product, fields='__all__'. (c) VideoWriteSerializer(ModelSerializer) for Video, fields='__all__'. The existing serializers are unchanged.",
+
+    "7. In backend/store/views.py, add new imports at the top: from django.contrib.auth import authenticate; from rest_framework.authtoken.models import Token; from rest_framework.views import APIView; from rest_framework.response import Response; from rest_framework import status as drf_status; from rest_framework.permissions import IsAuthenticated, AllowAny. Also import the three new serializers from .serializers.",
+
+    "8. In backend/store/views.py, add LoginView(APIView): permission_classes=[AllowAny]. POST method: get username/password from request.data, call authenticate(), if valid get_or_create Token, return {token, username, is_staff} HTTP 200. If invalid return {detail: 'Invalid credentials'} HTTP 401.",
+
+    "9. In backend/store/views.py, add LogoutView(APIView): permission_classes=[IsAuthenticated]. POST method: call request.auth.delete(), return HTTP 204.",
+
+    "10. In backend/store/views.py, add DashboardStatsView(APIView): permission_classes=[IsAuthenticated]. GET returns {new_orders: Order.objects.filter(status='new').count(), total_products: Product.objects.count(), published_videos: Video.objects.filter(published=True).count(), total_orders: Order.objects.count()}.",
+
+    "11. In backend/store/views.py, add OrderListView(APIView): permission_classes=[IsAuthenticated]. GET returns all orders ordered by -created_at serialized with OrderSerializer. Accepts optional ?status= query param filter.",
+
+    "12. In backend/store/views.py, add OrderDetailView(APIView): permission_classes=[IsAuthenticated]. get_order(pk) helper using get_object_or_404. GET returns order with OrderSerializer. PATCH validates status in ['new','processing','fulfilled'], updates, returns updated order. Returns 400 for invalid status value.",
+
+    "13. In backend/store/views.py, add ProductDashboardListCreateView(APIView): permission_classes=[IsAuthenticated]. POST creates product with ProductWriteSerializer(data=request.data, context={'request': request}); return 201 or 400.",
+
+    "14. In backend/store/views.py, add ProductDashboardDetailView(APIView): permission_classes=[IsAuthenticated]. PATCH partial-updates product by pk with ProductWriteSerializer(instance, data=request.data, partial=True, context={'request': request}). DELETE destroys product. Both use get_object_or_404(Product, pk=pk).",
+
+    "15. In backend/store/views.py, add VideoDashboardListCreateView(APIView): permission_classes=[IsAuthenticated]. GET returns Video.objects.all().order_by('-created_at') serialized with VideoSerializer. POST creates with VideoWriteSerializer; return 201 or 400.",
+
+    "16. In backend/store/views.py, add VideoDashboardDetailView(APIView): permission_classes=[IsAuthenticated]. PATCH partial-updates video by pk. DELETE destroys video. Both use get_object_or_404(Video, pk=pk).",
+
+    "17. In backend/store/views.py, add SiteSettingsUpdateView(APIView): permission_classes=[IsAuthenticated]. PATCH updates SiteSettings.get_solo() using SiteSettingsSerializer(instance, data=request.data, partial=True, context={'request': request}). Calls serializer.is_valid(raise_exception=True), serializer.save(), returns serializer.data.",
+
+    "18. In backend/store/urls.py, import all 9 new view classes and append these urlpatterns: path('auth/login/', LoginView.as_view(), name='auth-login'), path('auth/logout/', LogoutView.as_view(), name='auth-logout'), path('dashboard/stats/', DashboardStatsView.as_view(), name='dashboard-stats'), path('dashboard/orders/', OrderListView.as_view(), name='dashboard-order-list'), path('dashboard/orders/<int:pk>/', OrderDetailView.as_view(), name='dashboard-order-detail'), path('dashboard/products/', ProductDashboardListCreateView.as_view(), name='dashboard-product-list'), path('dashboard/products/<int:pk>/', ProductDashboardDetailView.as_view(), name='dashboard-product-detail'), path('dashboard/videos/', VideoDashboardListCreateView.as_view(), name='dashboard-video-list'), path('dashboard/videos/<int:pk>/', VideoDashboardDetailView.as_view(), name='dashboard-video-detail'), path('dashboard/site-settings/', SiteSettingsUpdateView.as_view(), name='dashboard-site-settings').",
+
+    "19. Set FEAT-001 status to 'completed' in this file and record findings."
+  ],
+  "acceptance_criteria": [
+    "python manage.py check exits 0 with zero errors",
+    "python manage.py migrate applies cleanly (authtoken tables present)",
+    "POST /api/auth/login/ with valid superuser credentials returns HTTP 200 with token key",
+    "POST /api/auth/login/ with wrong password returns HTTP 401",
+    "GET /api/dashboard/stats/ without token returns HTTP 403",
+    "GET /api/dashboard/stats/ with valid token returns JSON with new_orders, total_products, published_videos, total_orders",
+    "PATCH /api/dashboard/orders/<id>/ with valid token and {status: 'processing'} updates the order",
+    "GET /api/orders/ (public OrderCreateView) still accepts POST without auth and creates an order",
+    "Django admin at /admin/ renders with jazzmin theme (green Rosy Organic branding)"
+  ],
+  "verification": [
+    "cd d:\\DevProjects\\auntyRose\\backend && pip install -r requirements.txt",
+    "cd d:\\DevProjects\\auntyRose\\backend && python manage.py migrate",
+    "cd d:\\DevProjects\\auntyRose\\backend && python manage.py check"
+  ],
+  "blocked_reason": null,
+  "findings": "1. jazzmin version pinned to >=3.0,<4.0 (not >=2.0,<3.0 as in the spec). Reason: jazzmin 4.x requires Django>=5.2 and jazzmin 2.x predates Django 5.x; only the 3.0.x series officially supports Django 5.1. jazzmin 3.0.5 is the installed version. FEAT-002 should keep the >=3.0,<4.0 pin in requirements.txt.\n2. All 10 dashboard endpoints are registered under /api/ (the existing prefix in config/urls.py): POST /api/auth/login/, POST /api/auth/logout/, GET /api/dashboard/stats/, GET /api/dashboard/orders/, GET|PATCH /api/dashboard/orders/<pk>/, POST /api/dashboard/products/, PATCH|DELETE /api/dashboard/products/<pk>/, GET|POST /api/dashboard/videos/, PATCH|DELETE /api/dashboard/videos/<pk>/, PATCH /api/dashboard/site-settings/.\n3. Token stored in localStorage key 'rosy_auth' as {token, username, isStaff} per context.json — the LoginView response matches those exact keys.\n4. OrderCreateView (POST /api/orders/) is untouched and remains AllowAny via IsAuthenticatedOrReadOnly (POST is a write op — needs special handling in FEAT-002: OrderCreateView must override permission_classes=[AllowAny] since the global default is now IsAuthenticatedOrReadOnly)."
+}

@@ -48,9 +48,10 @@ export default function Footer() {
                   href="https://wa.me/237675827303"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1"
+                  className="hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <span>📱</span> WhatsApp: +237 675 827 303
+                  <img src="/whatsapppng.webp" alt="WhatsApp" className="w-5 h-5 object-contain" />
+                  WhatsApp: +237 675 827 303
                 </a>
               </li>
               <li>
@@ -58,13 +59,15 @@ export default function Footer() {
                   href="https://www.tiktok.com/@rosybaby247"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="hover:text-white transition-colors flex items-center gap-1"
+                  className="hover:text-white transition-colors flex items-center gap-2"
                 >
-                  <span>🎵</span> TikTok: @rosybaby247
+                  <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" />
+                  TikTok: @rosybaby247
                 </a>
               </li>
               <li className="flex items-center gap-1">
-                <span>📍</span> Food Market, Bamenda, Mankon, Cameroon
+                <img src="/location.webp" alt="TikTok" className="w-5 h-5 object-contain" /> 
+                Food Market, Bamenda, Mankon, Cameroon
               </li>
             </ul>
           </div>

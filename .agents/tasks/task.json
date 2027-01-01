@@ -1,0 +1,7 @@
+{
+  "task_id": "task-rosy-organic-foodstuff",
+  "task_description": "Build a full-stack website for Rosy Organic Foodstuff: a Django 5 + DRF backend with models, APIs, admin, and seed data, plus a React 18 + Vite + Tailwind CSS v3 frontend with all pages, hooks, and components per the PRD at auntyRose-Food-Website.md.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

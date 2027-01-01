@@ -97,7 +97,7 @@ export default function About() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-brand-green font-medium hover:underline"
                     >
-                      <span>📱</span> +237 675 827 303 (WhatsApp)
+                      <img src="/whatsapppng.webp" alt="WhatsApp" className="w-5 h-5 object-contain" /> +237 675 827 303 (WhatsApp)
                     </a>
                     <a
                       href="https://www.tiktok.com/@rosybaby247"
@@ -105,7 +105,7 @@ export default function About() {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-brand-green font-medium hover:underline"
                     >
-                      <span>🎵</span> @rosybaby247 on TikTok
+                      <img src="/tiktok.svg" alt="TikTok" className="w-5 h-5 object-contain" /> @rosybaby247 on TikTok
                     </a>
                   </div>
                 </div>
