@@ -1,11 +1,12 @@
 ﻿#!/usr/bin/env bash
-# Note: LF line endings required. Render marks this executable via git chmod +x.
+# LF line endings required. Render sets this executable via git update-index --chmod=+x.
 set -o errexit
 
 pip install -r requirements.txt
 
-export DJANGO_SETTINGS_MODULE=config.settings
+# Ensure the staticfiles directory exists before collecting
+mkdir -p staticfiles
 
-python manage.py collectstatic --no-input --clear
+DJANGO_SETTINGS_MODULE=config.settings python manage.py collectstatic --no-input --clear
 
-python manage.py migrate
+DJANGO_SETTINGS_MODULE=config.settings python manage.py migrate
