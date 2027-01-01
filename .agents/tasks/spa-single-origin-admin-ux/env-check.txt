@@ -1,0 +1,13 @@
+Toolchain verification (no fixes applied):
+
+1. Django check
+   cwd: d:/DevProjects/auntyRose/backend
+   command: ./venv/Scripts/python.exe manage.py check
+   output: System check identified no issues (0 silenced).
+   exit code: 0
+
+2. npm
+   cwd: d:/DevProjects/auntyRose/frontend
+   command: npm --version
+   output: 11.16.0
+   exit code: 0
