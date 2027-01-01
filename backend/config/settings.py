@@ -40,7 +40,6 @@ else:
 _cloudinary_apps = (['cloudinary_storage', 'cloudinary'] if CLOUDINARY_URL else [])
 
 INSTALLED_APPS = [
-    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -191,11 +190,3 @@ REST_FRAMEWORK = {
     ],
 }
 
-JAZZMIN_SETTINGS = {
-    'site_title': 'Rosy Organic Admin',
-    'site_header': 'Rosy Organic Foodstuff',
-    'site_brand': 'Rosy Organic',
-    'welcome_sign': 'Welcome to Rosy Organic Foodstuff Admin',
-    'copyright': 'Rosy Organic Foodstuff',
-    'show_ui_builder': False,
-}
