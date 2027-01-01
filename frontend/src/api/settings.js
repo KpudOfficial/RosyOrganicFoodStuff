@@ -1,5 +1,5 @@
 import api from './axios'
 
 export function getSiteSettings() {
-  return api.get('/site-settings/')
+  return api.get('/api/site-settings/')
 }

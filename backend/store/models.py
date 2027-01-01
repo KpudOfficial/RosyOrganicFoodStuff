@@ -99,3 +99,16 @@ class Video(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class Subscriber(models.Model):
+    name = models.CharField(max_length=100)
+    email = models.EmailField(unique=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+    active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return f"{self.name} <{self.email}>"
+
+    class Meta:
+        ordering = ['-subscribed_at']

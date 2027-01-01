@@ -12,6 +12,7 @@ import OrderDetailPage from './pages/dashboard/OrderDetailPage'
 import ProductsPage from './pages/dashboard/ProductsPage'
 import VideosPage from './pages/dashboard/VideosPage'
 import SiteContentPage from './pages/dashboard/SiteContentPage'
+import SubscribersPage from './pages/dashboard/SubscribersPage'
 import RequireAuth from './components/dashboard/RequireAuth'
 import DashboardLayout from './components/dashboard/DashboardLayout'
 
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/dashboard/products" element={<ProductsPage />} />
           <Route path="/dashboard/videos" element={<VideosPage />} />
           <Route path="/dashboard/site-content" element={<SiteContentPage />} />
+          <Route path="/dashboard/subscribers" element={<SubscribersPage />} />
         </Route>
       </Route>
     </Routes>

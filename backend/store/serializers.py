@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Category, Product, Order, SiteSettings, Video
+from rest_framework.validators import UniqueValidator
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -89,3 +90,18 @@ class VideoWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Video
         fields = '__all__'
+
+
+class SubscriberSerializer(serializers.ModelSerializer):
+    email = serializers.EmailField(
+        validators=[
+            UniqueValidator(
+                queryset=Subscriber.objects.all(),
+                message="You're already subscribed! Check your inbox.",
+            )
+        ]
+    )
+
+    class Meta:
+        model = Subscriber
+        fields = ['name', 'email']

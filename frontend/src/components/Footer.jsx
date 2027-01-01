@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import EmailSubscribe from './EmailSubscribe'
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -71,6 +72,13 @@ export default function Footer() {
               </li>
             </ul>
           </div>
+        </div>
+
+        {/* Email subscription */}
+        <div className="mt-6">
+          <h4 className="font-semibold text-white mb-1">Stay Updated</h4>
+          <p className="text-green-200 text-sm mb-1">Get notified about fresh arrivals and offers.</p>
+          <EmailSubscribe variant="footer" />
         </div>
 
         <div className="border-t border-green-700 mt-6 pt-4 text-center text-sm text-green-200">

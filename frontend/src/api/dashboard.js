@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const dashApi = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || '',
 })
 
 dashApi.interceptors.request.use((config) => {
@@ -20,49 +20,53 @@ dashApi.interceptors.request.use((config) => {
 })
 
 export function getStats() {
-  return dashApi.get('/dashboard/stats/')
+  return dashApi.get('/api/dashboard/stats/')
 }
 
 export function getOrders(params) {
-  return dashApi.get('/dashboard/orders/', { params })
+  return dashApi.get('/api/dashboard/orders/', { params })
 }
 
 export function getOrder(id) {
-  return dashApi.get(`/dashboard/orders/${id}/`)
+  return dashApi.get(`/api/dashboard/orders/${id}/`)
 }
 
 export function updateOrderStatus(id, status) {
-  return dashApi.patch(`/dashboard/orders/${id}/`, { status })
+  return dashApi.patch(`/api/dashboard/orders/${id}/`, { status })
 }
 
 export function createProduct(formData) {
-  return dashApi.post('/dashboard/products/', formData)
+  return dashApi.post('/api/dashboard/products/', formData)
 }
 
 export function updateProduct(id, formData) {
-  return dashApi.patch(`/dashboard/products/${id}/`, formData)
+  return dashApi.patch(`/api/dashboard/products/${id}/`, formData)
 }
 
 export function deleteProduct(id) {
-  return dashApi.delete(`/dashboard/products/${id}/`)
+  return dashApi.delete(`/api/dashboard/products/${id}/`)
 }
 
 export function getDashboardVideos() {
-  return dashApi.get('/dashboard/videos/')
+  return dashApi.get('/api/dashboard/videos/')
 }
 
 export function createVideo(formData) {
-  return dashApi.post('/dashboard/videos/', formData)
+  return dashApi.post('/api/dashboard/videos/', formData)
 }
 
 export function updateVideo(id, formData) {
-  return dashApi.patch(`/dashboard/videos/${id}/`, formData)
+  return dashApi.patch(`/api/dashboard/videos/${id}/`, formData)
 }
 
 export function deleteVideo(id) {
-  return dashApi.delete(`/dashboard/videos/${id}/`)
+  return dashApi.delete(`/api/dashboard/videos/${id}/`)
 }
 
 export function updateSiteSettings(formData) {
-  return dashApi.patch('/dashboard/site-settings/', formData)
+  return dashApi.patch('/api/dashboard/site-settings/', formData)
+}
+
+export function getSubscribers() {
+  return dashApi.get('/api/dashboard/subscribers/')
 }

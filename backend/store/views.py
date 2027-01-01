@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework import status as drf_status
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authtoken.models import Token
-from .models import Category, Product, Order, SiteSettings, Video
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber
 from .serializers import (
     CategorySerializer,
     ProductSerializer,
@@ -23,6 +23,7 @@ from .serializers import (
     OrderStatusSerializer,
     ProductWriteSerializer,
     VideoWriteSerializer,
+    SubscriberSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -124,6 +125,7 @@ class DashboardStatsView(APIView):
             'total_products': Product.objects.count(),
             'published_videos': Video.objects.filter(published=True).count(),
             'total_orders': Order.objects.count(),
+            'subscribers': Subscriber.objects.filter(active=True).count(),
         })
 
 
@@ -231,3 +233,49 @@ class SiteSettingsUpdateView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data)
+
+
+class SubscribeView(APIView):
+    permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = SubscriberSerializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+        subscriber = serializer.save()
+        try:
+            send_mail(
+                subject='Welcome to Rosy Organic Foodstuff! 🌿',
+                message=(
+                    f"Hi {subscriber.name},\n\n"
+                    "Welcome to the Rosy Organic Foodstuff family! 🌿\n\n"
+                    "We're so glad you joined us. At Rosy Organic Foodstuff, we take pride in "
+                    "bringing you 100% organic produce straight from the farms of Bamenda, Cameroon. "
+                    "No chemicals, no preservatives — just pure, fresh, natural goodness.\n\n"
+                    "How to order:\n"
+                    "• WhatsApp us directly: +237 675 827 303\n"
+                    "• Or place an order on our website at rosyorganicfoods.com/order\n\n"
+                    "We'll keep you updated on fresh arrivals, seasonal produce, and special offers. "
+                    "Thank you for choosing organic!\n\n"
+                    "With love,\n"
+                    "Rosy Organic Foodstuff 🌿\n"
+                    "Bamenda, Cameroon"
+                ),
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[subscriber.email],
+                fail_silently=False,
+            )
+        except Exception as exc:
+            logger.error('Failed to send welcome email to %s: %s', subscriber.email, exc)
+        return Response({'detail': 'Subscribed successfully!'}, status=drf_status.HTTP_201_CREATED)
+
+
+class SubscriberListView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        qs = Subscriber.objects.all().order_by('-subscribed_at')
+        serializer = SubscriberSerializer(qs, many=True)
+        # Include extra fields for the dashboard view
+        data = list(qs.values('id', 'name', 'email', 'subscribed_at', 'active'))
+        return Response(data)

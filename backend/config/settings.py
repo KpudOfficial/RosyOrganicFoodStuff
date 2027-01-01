@@ -17,10 +17,22 @@ CLOUDINARY_URL = os.environ.get('CLOUDINARY_URL', '')
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-me')
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+DJANGO_ENV = os.environ.get('DJANGO_ENV', 'development')
+IS_PRODUCTION = DJANGO_ENV == 'production'
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = False if IS_PRODUCTION else os.environ.get('DEBUG', 'True') == 'True'
+
+_allowed_hosts_env = os.environ.get('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+if IS_PRODUCTION:
+    ALLOWED_HOSTS = list({
+        *_allowed_hosts_env,
+        '.onrender.com',
+        'rosyorganicfoods.com',
+        'www.rosyorganicfoods.com',
+    })
+else:
+    ALLOWED_HOSTS = _allowed_hosts_env
 
 
 # Application definition
@@ -34,6 +46,7 @@ INSTALLED_APPS = [
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
+    'whitenoise.runserver_nostatic',
     *_cloudinary_apps,
     'django.contrib.staticfiles',
     'rest_framework',
@@ -45,6 +58,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -83,6 +97,10 @@ DATABASES = {
     }
 }
 
+if IS_PRODUCTION and os.environ.get('DATABASE_URL'):
+    import dj_database_url
+    DATABASES['default'] = dj_database_url.parse(os.environ.get('DATABASE_URL'))
+
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -102,6 +120,8 @@ USE_TZ = True
 
 # Static files
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Media files
 MEDIA_URL = '/media/'
@@ -117,9 +137,26 @@ CLOUDINARY_STORAGE = {'CLOUDINARY_URL': CLOUDINARY_URL}
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # CORS
-CORS_ALLOWED_ORIGINS = os.environ.get(
+_cors_origins_env = os.environ.get(
     'CORS_ALLOWED_ORIGINS', 'http://localhost:5173'
 ).split(',')
+if IS_PRODUCTION:
+    CORS_ALLOWED_ORIGINS = list({
+        *_cors_origins_env,
+        'https://rosyorganicfoods.com',
+        'https://www.rosyorganicfoods.com',
+    })
+else:
+    CORS_ALLOWED_ORIGINS = _cors_origins_env
+
+# Production security settings
+if IS_PRODUCTION:
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Email
 # In development (DEBUG=True) fall back to the console backend so order

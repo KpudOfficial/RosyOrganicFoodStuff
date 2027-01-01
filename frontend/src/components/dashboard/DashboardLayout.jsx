@@ -7,6 +7,7 @@ const navLinks = [
   { to: '/dashboard/products', label: '🛒 Products' },
   { to: '/dashboard/videos', label: '🎬 Videos' },
   { to: '/dashboard/site-content', label: '⚙️ Site Content' },
+  { to: '/dashboard/subscribers', label: '👥 Subscribers' },
 ]
 
 export default function DashboardLayout() {

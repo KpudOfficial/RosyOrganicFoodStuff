@@ -5,6 +5,7 @@ import useSiteSettings from '../hooks/useSiteSettings'
 import useProducts from '../hooks/useProducts'
 import { Link } from 'react-router-dom'
 import VideoSection from '../components/VideoSection'
+import EmailSubscribe from '../components/EmailSubscribe'
 
 const WHY_ORGANIC = [
   {
@@ -103,6 +104,9 @@ export default function Home() {
 
       {/* Videos + TikTok */}
       <VideoSection />
+
+      {/* Email Subscription */}
+      <EmailSubscribe variant="section" />
 
       {/* Delivery Coverage */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">

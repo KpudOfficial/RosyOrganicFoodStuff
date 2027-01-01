@@ -16,6 +16,8 @@ from .views import (
     VideoDashboardListCreateView,
     VideoDashboardDetailView,
     SiteSettingsUpdateView,
+    SubscribeView,
+    SubscriberListView,
 )
 
 urlpatterns = [
@@ -26,6 +28,7 @@ urlpatterns = [
     path('orders/', OrderCreateView.as_view(), name='order-create'),
     path('site-settings/', SiteSettingsView.as_view(), name='site-settings'),
     path('videos/', VideoListView.as_view(), name='video-list'),
+    path('subscribe/', SubscribeView.as_view(), name='subscribe'),
     # Auth
     path('auth/login/', LoginView.as_view(), name='auth-login'),
     path('auth/logout/', LogoutView.as_view(), name='auth-logout'),
@@ -38,4 +41,5 @@ urlpatterns = [
     path('dashboard/videos/', VideoDashboardListCreateView.as_view(), name='dashboard-video-list'),
     path('dashboard/videos/<int:pk>/', VideoDashboardDetailView.as_view(), name='dashboard-video-detail'),
     path('dashboard/site-settings/', SiteSettingsUpdateView.as_view(), name='dashboard-site-settings'),
+    path('dashboard/subscribers/', SubscriberListView.as_view(), name='dashboard-subscriber-list'),
 ]

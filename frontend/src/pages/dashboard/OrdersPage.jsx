@@ -87,7 +87,7 @@ export default function OrdersPage() {
 
       {/* Stats row */}
       {stats && (
-        <div className="grid grid-cols-2 gap-4 mb-6">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6">
           <div className="bg-white rounded-xl shadow p-4 flex items-center gap-3">
             <span className="bg-yellow-100 text-yellow-800 text-xs font-semibold px-2 py-1 rounded-full">NEW</span>
             <div>
@@ -102,6 +102,15 @@ export default function OrdersPage() {
               <p className="text-xs text-gray-500">Total Orders</p>
             </div>
           </div>
+          {stats.subscribers != null && (
+            <div className="bg-white rounded-xl shadow p-4 flex items-center gap-3">
+              <span className="bg-purple-100 text-purple-800 text-xs font-semibold px-2 py-1 rounded-full">SUBS</span>
+              <div>
+                <p className="text-2xl font-bold text-gray-800">{stats.subscribers}</p>
+                <p className="text-xs text-gray-500">Subscribers</p>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

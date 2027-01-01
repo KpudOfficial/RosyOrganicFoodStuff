@@ -1,138 +1,107 @@
-# Rosy Organic Foodstuff
+# Rosy Organic Foodstuff 🌿
 
-A full-stack e-commerce website for a 100% organic food vendor based in Bamenda, Mankon, Cameroon. The vendor sells raw and unprocessed food including vegetables, tubers, spices, and assorted fish — available for in-store pickup, local delivery, and international shipping (US, UK, and beyond).
+A full-stack e-commerce website for Rosy Organic Foodstuff, a vendor of 100% organic produce based in Bamenda, Cameroon.
 
-## Tech Stack
+**Domain:** [rosyorganicfoods.com](https://rosyorganicfoods.com)  
+**Stack:** Django 5 + DRF (backend) · React 18 + Vite + Tailwind CSS (frontend)  
+**Deployment:** Render (backend API + static frontend) · PostgreSQL · Cloudinary (media)
 
-| Layer | Technology |
-|---|---|
-| Backend | Django 5, Django REST Framework, django-solo |
-| Frontend | React 18, Vite, Tailwind CSS v3, React Router v6 |
-| Database | SQLite (development) — swap for PostgreSQL in production |
-| Image handling | Pillow |
-| HTTP client | Axios |
-| Currency conversion | ExchangeRate API (client-side, via env key) |
+---
 
-## Project Structure
-
-```
-auntyRose/
-├── backend/          # Django project
-│   ├── config/       # Settings, root URL conf
-│   └── store/        # Main app: models, API views, admin, seed command
-└── frontend/         # React + Vite app
-    └── src/
-        ├── pages/    # Home, Products, About, Order
-        ├── components/
-        ├── hooks/
-        └── api/
-```
-
-## Running Locally
+## Local Development
 
 ### Backend
 
-**Requirements:** Python 3.11+
-
 ```bash
 cd backend
-
-# Create and activate a virtual environment
 python -m venv venv
-venv\Scripts\activate          # Windows
-# source venv/bin/activate     # macOS / Linux
-
-# Install dependencies
+venv\Scripts\activate   # Windows
+source venv/bin/activate # macOS/Linux
 pip install -r requirements.txt
-
-# Configure environment
-copy .env.example .env         # Windows
-# cp .env.example .env         # macOS / Linux
-# Edit .env — set SECRET_KEY at minimum; leave EMAIL_BACKEND unset for console output in dev
-
-# Apply migrations and seed demo data
+cp .env.example .env    # fill in values
 python manage.py migrate
-python manage.py seed          # loads sample categories and products
-
-# Create the admin superuser (or use the dev default below)
-python manage.py createsuperuser
-
-# Start the dev server
-python manage.py runserver     # runs on http://localhost:8000
+python manage.py seed   # optional seed data
+python manage.py runserver
 ```
 
 ### Frontend
 
-**Requirements:** Node.js 18+
-
 ```bash
 cd frontend
-
-# Install dependencies
 npm install
-
-# Configure environment
-copy .env.example .env         # Windows
-# cp .env.example .env         # macOS / Linux
-# Edit .env — set VITE_EXCHANGE_RATE_API_KEY if you want live currency conversion
-# VITE_API_BASE_URL defaults to http://localhost:8000/api
-
-# Start the dev server
-npm run dev                    # runs on http://localhost:5173
+npm run dev
 ```
 
-Both servers must be running at the same time during development.
+The Vite dev server proxies `/api` and `/media` to `http://localhost:8000`.
 
-## Admin Panel
+---
 
-The Django admin is at **http://localhost:8000/admin/**
+## Environment Variables
 
-### Development credentials
+### Backend (`backend/.env`)
 
-| Field | Value |
-|---|---|
-| Username | `admin` |
-| Password | `admin1234` |
-
-> **Change these before going to production.**
-
-From the admin panel you can:
-- Add / edit / remove **Products** and **Categories**
-- View and update **Orders** (status: New → Processing → Fulfilled)
-- Edit **Site Settings**: logo, hero text, hero image, WhatsApp number, TikTok URL, vendor email
-
-## Frontend Pages
-
-| Route | Description |
-|---|---|
-| `/` | Home — hero banner, featured products, brief about section |
-| `/products` | Full product catalogue with category filter |
-| `/about` | About the store, location, delivery info, structured data (JSON-LD) |
-| `/order` | Order form — name, contact, delivery type, products requested, currency selector |
-
-## API Endpoints
-
-All endpoints are under the `/api/` prefix (e.g. `http://localhost:8000/api/`).
-
-| Method | Path | Description |
+| Variable | Required | Description |
 |---|---|---|
-| GET | `/api/products/` | List all products (supports `?category=<slug>` filter) |
-| GET | `/api/products/<id>/` | Single product detail |
-| GET | `/api/categories/` | List all categories |
-| POST | `/api/orders/` | Submit a new order |
-| GET | `/api/site-settings/` | Fetch logo, hero text, WhatsApp number, TikTok URL |
+| `SECRET_KEY` | ✅ | Django secret key |
+| `DJANGO_ENV` | ✅ | `development` or `production` |
+| `DEBUG` | dev only | `True` in dev, `False` in production |
+| `ALLOWED_HOSTS` | prod | Comma-separated hostnames |
+| `DATABASE_URL` | prod | PostgreSQL connection string |
+| `EMAIL_BACKEND` | | SMTP backend in prod, console in dev |
+| `EMAIL_HOST` | prod | SMTP server (e.g. smtp.gmail.com) |
+| `EMAIL_PORT` | prod | Usually 587 |
+| `EMAIL_HOST_USER` | prod | SMTP username |
+| `EMAIL_HOST_PASSWORD` | prod | SMTP password or app password |
+| `DEFAULT_FROM_EMAIL` | prod | Sender display name and address |
+| `ADMIN_EMAIL` | prod | Vendor notification email |
+| `CLOUDINARY_URL` | optional | Cloudinary media storage URL |
+| `CORS_ALLOWED_ORIGINS` | prod | Comma-separated allowed frontend origins |
 
-Additional Django-served routes:
+### Frontend (`frontend/.env`)
 
-| Path | Description |
+| Variable | Description |
 |---|---|
-| `/admin/` | Django admin panel |
-| `/robots.txt` | SEO robots file |
-| `/sitemap.xml` | XML sitemap for all public pages |
-| `/media/<path>` | Uploaded product and site images (dev only) |
+| `VITE_API_BASE_URL` | Full API URL in production (e.g. `https://rosy-organic-api.onrender.com`). Empty string in dev (Vite proxy handles it). |
+| `VITE_EXCHANGE_RATE_API_KEY` | Exchange rate API key for currency conversion |
 
-## Contact / Social
+---
 
-- **WhatsApp:** +237 675 827 303
-- **TikTok:** [@rosybaby247](https://www.tiktok.com/@rosybaby247)
-- **Location:** Food Market, Bamenda, Mankon, Cameroon
+## Render Deployment
+
+1. **Push to GitHub:** `git push -u origin master`
+2. **Connect on Render:** Go to [render.com](https://render.com) → New → Blueprint → select this repository. Render reads `render.yaml` and creates the API service, static frontend, and PostgreSQL database automatically.
+3. **Set missing env vars** in the Render dashboard for `rosy-organic-api`:
+   - `EMAIL_HOST_USER`
+   - `EMAIL_HOST_PASSWORD`
+   - `DEFAULT_FROM_EMAIL`
+   - `ADMIN_EMAIL`
+   - `CLOUDINARY_URL` (optional, for media uploads)
+4. **After first deploy:** Note the API URL (e.g. `https://rosy-organic-api.onrender.com`). It is already set as `VITE_API_BASE_URL` in `render.yaml`, so the frontend build will use it automatically.
+5. **Create a Django superuser** via Render Shell on the API service:
+   ```bash
+   python manage.py createsuperuser
+   ```
+
+---
+
+## Cloudflare DNS (rosyorganicfoods.com)
+
+Add these records in the Cloudflare dashboard (DNS → Add record). Use **Proxied** (orange cloud) for all.
+
+| Type | Name | Target |
+|---|---|---|
+| CNAME | `www` | `rosy-organic-frontend.onrender.com` |
+| CNAME | `api` | `rosy-organic-api.onrender.com` |
+| CNAME | `@` (root) | `rosy-organic-frontend.onrender.com` |
+
+**SSL mode:** In Cloudflare → SSL/TLS, set encryption mode to **Full (strict)**. Render handles SSL certificates automatically.
+
+**Custom domains on Render:** In each service → Settings → Custom Domains, add:
+- Frontend: `rosyorganicfoods.com` and `www.rosyorganicfoods.com`
+- API: `api.rosyorganicfoods.com`
+
+---
+
+## Django Admin
+
+Available at `/admin/` — only accessible to staff users (superusers). Used for advanced management: bulk operations, user management, and data not exposed in the vendor dashboard.

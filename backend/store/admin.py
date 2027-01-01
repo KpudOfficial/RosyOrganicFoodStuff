@@ -1,6 +1,6 @@
 from django.contrib import admin
 from solo.admin import SingletonModelAdmin
-from .models import Category, Product, Order, SiteSettings, Video
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber
 
 
 @admin.register(Category)
@@ -52,3 +52,9 @@ class VideoAdmin(admin.ModelAdmin):
             'fields': ['video_file', 'embed_url'],
         }),
     ]
+
+
+@admin.register(Subscriber)
+class SubscriberAdmin(admin.ModelAdmin):
+    list_display = ['name', 'email', 'subscribed_at', 'active']
+    list_filter = ['active']
