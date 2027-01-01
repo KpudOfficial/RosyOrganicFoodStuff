@@ -25,10 +25,28 @@ class Product(models.Model):
     image = models.ImageField(upload_to='products/', blank=True, null=True)
     in_stock = models.BooleanField(default=True)
     featured = models.BooleanField(default=False)
+    selling_unit = models.CharField(
+        max_length=20,
+        choices=[
+            ('piece', 'Piece'),
+            ('kg', 'Kilogram'),
+            ('bag', 'Bag'),
+            ('bucket', 'Bucket'),
+            ('bundle', 'Bundle'),
+            ('litre', 'Litre'),
+            ('basket', 'Basket'),
+        ],
+        default='piece',
+        blank=True,
+    )
+    origin = models.CharField(max_length=200, blank=True, help_text='Farm or market of origin')
+    seo_title = models.CharField(max_length=200, blank=True)
+    seo_description = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ['name']
+        verbose_name_plural = 'Products & Inventory'
 
     def __str__(self):
         return self.name
@@ -60,6 +78,7 @@ class Order(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        verbose_name_plural = 'Customer Orders'
 
     def __str__(self):
         return f'{self.full_name} — {self.created_at:%Y-%m-%d}'
@@ -75,11 +94,11 @@ class SiteSettings(SingletonModel):
     hero_image = models.ImageField(upload_to='site/', blank=True, null=True)
     about_text = models.TextField(blank=True)
     whatsapp_number = models.CharField(max_length=30, default='+237675827303')
-    tiktok_url = models.URLField(default='https://www.tiktok.com/@rosybaby247')
+    tiktok_url = models.URLField(default='https://www.tiktok.com/@rosyfoodsorganic')
     vendor_email = models.EmailField(blank=True)
 
     class Meta:
-        verbose_name = 'Site Settings'
+        verbose_name = 'Website Settings'
 
     def __str__(self):
         return 'Site Settings'
@@ -96,6 +115,7 @@ class Video(models.Model):
 
     class Meta:
         ordering = ['-created_at']
+        verbose_name_plural = 'Videos & Media'
 
     def __str__(self):
         return self.title
@@ -112,3 +132,4 @@ class Subscriber(models.Model):
 
     class Meta:
         ordering = ['-subscribed_at']
+        verbose_name_plural = 'Subscribers'

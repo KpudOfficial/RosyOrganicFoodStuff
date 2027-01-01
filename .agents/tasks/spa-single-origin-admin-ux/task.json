@@ -1,0 +1,7 @@
+{
+  "task_id": "task-spa-single-origin-admin-ux",
+  "task_description": "Serve the built React SPA from the Django web service on a single origin (committed synced artifacts, last-resort SPA catch-all route, same-origin API base) so every deep link such as /dashboard/login renders, and stage a Stage-1 UX overhaul of the stock Django admin (business-friendly naming, thumbnails, chips, fieldsets) plus new Product fields (selling_unit, origin, seo_title, seo_description) with migration and seed support.",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}

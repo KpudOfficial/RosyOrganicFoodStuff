@@ -70,7 +70,7 @@ A full-stack e-commerce-style website for **Rosy Organic Foodstuff**, an organic
   - Email notification sent to vendor
   - Customer sees confirmation message with WhatsApp link for follow-up
 - **WhatsApp quick-order:** Prominent button linking to `https://wa.me/237675827303`
-- **TikTok link:** `https://www.tiktok.com/@rosybaby247`
+- **TikTok link:** `https://www.tiktok.com/@rosyfoodsorganic`
 
 ---
 
@@ -174,7 +174,7 @@ auntyRose/
 ## 11. Contact Details
 
 - **WhatsApp:** +237 675 827 303 → `https://wa.me/237675827303`
-- **TikTok:** `https://www.tiktok.com/@rosybaby247`
+- **TikTok:** `https://www.tiktok.com/@rosyfoodsorganic`
 - **Order form:** on-site at `/order`
 
 ---
