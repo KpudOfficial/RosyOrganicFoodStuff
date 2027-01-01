@@ -196,7 +196,7 @@ class VideoDashboardListCreateView(APIView):
 
     def get(self, request):
         qs = Video.objects.all().order_by('-created_at')
-        serializer = VideoSerializer(qs, many=True)
+        serializer = VideoSerializer(qs, many=True, context={'request': request})
         return Response(serializer.data)
 
     def post(self, request):
