@@ -137,4 +137,4 @@ class SubscriberSerializer(serializers.ModelSerializer):
     class Meta:
         model = Subscriber
         fields = ['id', 'name', 'email', 'subscribed_at', 'active']
-        read_only_fields = ['id', 'subscribed_at']
+        read_only_fields = ['id', 'subscribed_at', 'active']
