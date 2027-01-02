@@ -1,0 +1,7 @@
+{
+  "task_id": "task-live-defect-fixes",
+  "task_description": "Fix four live-reported defects: repeated exchangerate-api 403 fetches with no failure cache, dead media URLs for legacy-local vs Cloudinary rows (cloudinary thumbnail 404 and page-relative Designer.png 404), the HTTP 500 on dashboard PATCH /api/dashboard/products/1/ (Cloudinary upload failure inside serializer.save), and carry the user's Footer icon design change; then rebuild, resync the SPA, pass all verification gates, and push once to origin master.",
+  "status": "completed",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

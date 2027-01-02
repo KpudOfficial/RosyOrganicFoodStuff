@@ -1,0 +1,11 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    "Uncommitted tiktok.webp drift — frontend/public/tiktok.webp in the working tree (blob dd7a7a5) differs from the committed blob (a970d11) that matches the served backend/spa/static/tiktok.webp artifact; nothing pushed is broken, but the next build+sync will silently change the committed asset. Commit or restore the working-tree file.",
+    "Footer TikTok icon uses tiktok.webp, not the tiktok.svg the addendum named for the secondary TikTok CTA (VideoSection correctly keeps tiktok.svg); both assets are committed and served, so behavior holds, but confirm the webp renders correctly at footer size or switch back to the svg.",
+    "Applied migration 0001_initial.py edited post-hoc — the historical tiktok_url default literal was rewritten to purge the retired handle; defaults are not persisted in the database and the ship sweep re-confirmed 'No changes detected'/'No migrations to apply', but editing applied migrations risks desyncing environments that recorded the old checksum. Prefer untouched history plus the recorded 0005 delta in future.",
+    "Ship record commit hashes stale — VERIFICATION-SHIP.md records the push range ending at 366ea9a while current history ends at 7eac96e (added confirmation-note commit) with the retire-handle fix replayed as ade3f10; origin/master does point at current HEAD so nothing is unpushed, but the record should reference the final hashes.",
+    "Rendered-DOM coverage gap — no recorded probe asserts the video CTAs ('Order Fresh Produce'/'Order Now') or the Footer Vendor Login link actually render in the SPA (bundle bytes and shell URLs are asserted, React rendering is not), and admin list/fieldset configurations are verified only via code review plus system checks beyond the /admin/login/ render probe. Add rendered-content assertions in any future pass touching admin or SPA markup."
+  ],
+  "reviewDoc": "d:\\DevProjects\\auntyRose/.agents/tasks/spa-single-origin-admin-ux/review.md"
+}
