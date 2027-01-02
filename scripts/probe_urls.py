@@ -28,8 +28,10 @@ django.setup()
 from django.test import Client  # noqa: E402
 
 # (path, expected status, expectation) where expectation is either
-# None (status-only), a substring the body must contain, or the literal
-# 'text/css' meaning response['Content-Type'] must start with it.
+# None (status-only), a substring the body must contain, the literal
+# 'text/css' meaning response['Content-Type'] must start with it, or a
+# 'location:<value>' string meaning response['Location'] must equal
+# <value> exactly (used for redirect probes).
 # Requests are probed as if addressed to the production apex host so the
 # production ALLOWED_HOSTS union admits them.
 PROBE_HOST = 'rosyorganicfoods.com'
@@ -44,6 +46,19 @@ PROBES = [
     ('/order/', 200, None),
     ('/about', 200, None),
     ('/zzz-xyz', 200, '/static/assets/'),
+    ('/dashboard/', 200, '/static/assets/'),
+    ('/dashboard/orders', 200, '/static/assets/'),
+    ('/dashboard/orders/', 200, '/static/assets/'),
+    ('/dashboard/products', 200, '/static/assets/'),
+    ('/dashboard/products/', 200, '/static/assets/'),
+    ('/dashboard/videos', 200, '/static/assets/'),
+    ('/dashboard/videos/', 200, '/static/assets/'),
+    ('/dashboard/site-content', 200, '/static/assets/'),
+    ('/dashboard/site-content/', 200, '/static/assets/'),
+    ('/dashboard/subscribers', 200, '/static/assets/'),
+    ('/dashboard/subscribers/', 200, '/static/assets/'),
+    ('/admin', 302, 'location:/admin/'),
+    ('/api', 302, 'location:/api/'),
     ('/admin/login/', 200, None),
     ('/api/products/', 200, None),
     ('/api/dashboard/stats/', 401, None),
@@ -63,6 +78,11 @@ def check(client, url, expected_status, expectation):
         content_type = response.get('Content-Type', '')
         ok = content_type.startswith('text/css')
         detail = f" content-type={content_type!r}"
+    elif ok and expectation is not None and expectation.startswith('location:'):
+        expected_location = expectation[len('location:'):]
+        actual_location = response.get('Location', '')
+        ok = actual_location == expected_location
+        detail = f" location={actual_location!r}"
     elif ok and expectation is not None:
         body = response.content.decode('utf-8', errors='replace')
         ok = expectation in body

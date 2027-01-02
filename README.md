@@ -69,14 +69,14 @@ The Vite dev server proxies `/api` and `/media` to `http://localhost:8000`.
 ## Render Deployment
 
 1. **Push to GitHub:** `git push -u origin master`
-2. **Connect on Render:** Go to [render.com](https://render.com) → New → Blueprint → select this repository. Render reads `render.yaml` and creates the API service, static frontend, and PostgreSQL database automatically.
+2. **Connect on Render:** Go to [render.com](https://render.com) → New → Blueprint → select this repository. Render reads `render.yaml` and creates the services automatically. Production is a **single-origin topology**: the Django web service (`rosy-organic-api`) serves the API under `/api/`, the Django admin under `/admin/`, and — for every other path — the committed React SPA shell (built from `frontend/` and synced into `backend/spa/static` + `backend/templates/spa` by `scripts/sync-spa.ps1`). The separate static frontend service is retired; it may still appear in the blueprint/dashboard, but it serves no production traffic and is optional to keep.
 3. **Set missing env vars** in the Render dashboard for `rosy-organic-api`:
    - `EMAIL_HOST_USER`
    - `EMAIL_HOST_PASSWORD`
    - `DEFAULT_FROM_EMAIL`
    - `ADMIN_EMAIL`
    - `CLOUDINARY_URL` (optional, for media uploads)
-4. **After first deploy:** Note the API URL (e.g. `https://rosy-organic-api.onrender.com`). It is already set as `VITE_API_BASE_URL` in `render.yaml`, so the frontend build will use it automatically.
+4. **After first deploy:** Note the API URL (e.g. `https://rosy-organic-api.onrender.com`). The SPA is served by the Django service itself from the same origin, so the frontend talks to the API with same-origin relative paths (`/api/...`); `VITE_API_BASE_URL` is only needed if you split the origins again.
 5. **Create a Django superuser** via Render Shell on the API service:
    ```bash
    python manage.py createsuperuser
@@ -88,17 +88,17 @@ The Vite dev server proxies `/api` and `/media` to `http://localhost:8000`.
 
 Add these records in the Cloudflare dashboard (DNS → Add record). Use **Proxied** (orange cloud) for all.
 
+Single-origin topology: the Django service serves both the API and the SPA, so every hostname below must point at `rosy-organic-api.onrender.com`. Do **not** point any record at the retired static frontend service (`rosy-organic-frontend.onrender.com`) — its `_redirects` rewrite sends every path (including `/admin/`) to the SPA shell, which is what previously broke the Django Admin link and deep-link refreshes on the apex.
+
 | Type | Name | Target |
 |---|---|---|
-| CNAME | `www` | `rosy-organic-frontend.onrender.com` |
+| CNAME | `www` | `rosy-organic-api.onrender.com` |
 | CNAME | `api` | `rosy-organic-api.onrender.com` |
-| CNAME | `@` (root) | `rosy-organic-frontend.onrender.com` |
+| CNAME | `@` (root) | `rosy-organic-api.onrender.com` |
 
 **SSL mode:** In Cloudflare → SSL/TLS, set encryption mode to **Full (strict)**. Render handles SSL certificates automatically.
 
-**Custom domains on Render:** In each service → Settings → Custom Domains, add:
-- Frontend: `rosyorganicfoods.com` and `www.rosyorganicfoods.com`
-- API: `api.rosyorganicfoods.com`
+**Custom domains on Render:** On the `rosy-organic-api` service → Settings → Custom Domains, add all three hostnames: `rosyorganicfoods.com`, `www.rosyorganicfoods.com`, and `api.rosyorganicfoods.com`. The retired static frontend service needs no custom domains.
 
 ---
 

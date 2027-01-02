@@ -3,7 +3,7 @@ from django.conf import settings
 from django.contrib.staticfiles import views as staticfiles_views
 from django.http import HttpResponse
 from django.urls import path, include, re_path
-from django.views.generic import TemplateView
+from django.views.generic import RedirectView, TemplateView
 from django.views.static import serve as static_serve
 
 
@@ -32,6 +32,11 @@ def sitemap_xml(request):
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/', include('store.urls')),
+    # Bare /admin and /api would otherwise fall through the SPA catch-all
+    # below (its negative lookahead only excludes the slashed prefixes) and
+    # serve the React shell where no such route exists — a blank page.
+    path('admin', RedirectView.as_view(url='/admin/', permanent=False)),
+    path('api', RedirectView.as_view(url='/api/', permanent=False)),
     path('robots.txt', robots_txt),
     path('sitemap.xml', sitemap_xml),
 ]

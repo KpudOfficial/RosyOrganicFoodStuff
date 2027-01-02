@@ -52,6 +52,8 @@ export default function App() {
           <Route path="/dashboard/subscribers" element={<SubscribersPage />} />
         </Route>
       </Route>
+
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
