@@ -54,7 +54,7 @@ export default function DashboardLayout() {
           </a>
         )}
         <button
-          onClick={logout}
+          onClick={() => logout()}
           className="w-full text-left px-3 py-2 rounded-md text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
         >
           🚪 Logout

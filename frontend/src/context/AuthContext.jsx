@@ -27,15 +27,19 @@ export function AuthProvider({ children }) {
     navigate('/dashboard/orders')
   }
 
-  async function logout() {
-    try {
-      await apiLogout(auth.token)
-    } catch {
-      // ignore logout errors
-    }
+  function logout() {
     localStorage.removeItem('rosy_auth')
     setAuth({ token: null, username: null, isStaff: false })
-    navigate('/dashboard/login')
+    try {
+      navigate('/dashboard/login')
+    } catch {
+      // navigation must never undo the local teardown
+    }
+    if (auth.token) {
+      apiLogout(auth.token).catch(() => {
+        // ignore logout errors
+      })
+    }
   }
 
   return (

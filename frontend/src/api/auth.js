@@ -5,5 +5,9 @@ export function login(username, password) {
 }
 
 export function logout(token) {
-  return api.post('/api/auth/logout/', {}, { headers: { Authorization: `Token ${token}` } })
+  return api.post(
+    '/api/auth/logout/',
+    {},
+    { headers: { Authorization: `Token ${token}` }, timeout: 8000 }
+  )
 }
