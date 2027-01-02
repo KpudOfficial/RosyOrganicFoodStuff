@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo, useRef } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { createOrder } from '../api/orders'
 import useProducts from '../hooks/useProducts'
@@ -33,8 +33,18 @@ export default function OrderForm() {
   const [status, setStatus] = useState(null) // 'success' | 'error' | null
   const [fieldError, setFieldError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const [confirmation, setConfirmation] = useState({ lines: [], whatsapp: '' })
+  const bannerRef = useRef(null)
 
   const productsAvailable = !loading && !error && products.length > 0
+
+  // Bring the success/error banner into view the moment it appears so the
+  // customer always sees the confirmation, even when scrolled to the button.
+  useEffect(() => {
+    if (status && bannerRef.current) {
+      bannerRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }, [status])
 
   // Category labels for grouping (id -> name)
   useEffect(() => {
@@ -140,6 +150,13 @@ export default function OrderForm() {
 
     try {
       await createOrder({ ...form, products_requested: productsRequested })
+      const waText = encodeURIComponent(
+        `New order from ${form.full_name} (${form.phone}):\n${productsRequested}`
+      )
+      setConfirmation({
+        lines: productsRequested.split('\n'),
+        whatsapp: `https://wa.me/237675827303?text=${waText}`,
+      })
       setStatus('success')
       setForm(INITIAL_FORM)
       setSelected({})
@@ -152,35 +169,44 @@ export default function OrderForm() {
   }
 
   return (
-    <div className="max-w-2xl mx-auto">
+    <div className="max-w-2xl mx-auto" aria-live="polite">
       {status === 'success' && (
-        <div className="bg-green-50 border border-green-300 text-green-800 rounded-lg px-4 py-3 mb-6">
-          <p className="font-semibold">Order received! We will contact you shortly.</p>
-          <p className="text-sm mt-1">
-            You can also follow up via{' '}
-            <a
-              href="https://wa.me/237675827303"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-medium"
-            >
-              WhatsApp
-            </a>
-            .
-          </p>
+        <div
+          ref={bannerRef}
+          className="bg-green-50 border border-green-300 text-green-800 rounded-lg px-4 py-4 mb-6"
+        >
+          <p className="font-semibold text-lg">✅ Order received! We will contact you shortly.</p>
+          <p className="text-sm mt-2 font-medium">You ordered:</p>
+          <ul className="text-sm mt-1 list-disc list-inside">
+            {confirmation.lines.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+          <a
+            href={confirmation.whatsapp}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-3 bg-brand-green text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
+          >
+            Send this order on WhatsApp too
+          </a>
         </div>
       )}
 
       {status === 'error' && (
-        <div className="bg-red-50 border border-red-300 text-red-800 rounded-lg px-4 py-3 mb-6">
-          <p className="font-semibold">Something went wrong. Please try WhatsApp:</p>
+        <div
+          ref={bannerRef}
+          className="bg-red-50 border border-red-300 text-red-800 rounded-lg px-4 py-4 mb-6"
+        >
+          <p className="font-semibold">❌ Something went wrong and your order was NOT sent.</p>
+          <p className="text-sm mt-1">Please try again, or place the order directly via WhatsApp:</p>
           <a
             href="https://wa.me/237675827303"
             target="_blank"
             rel="noopener noreferrer"
-            className="underline font-medium text-sm"
+            className="inline-block mt-2 bg-brand-green text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-green-700 transition-colors"
           >
-            wa.me/237675827303
+            Order via WhatsApp
           </a>
         </div>
       )}
@@ -380,9 +406,7 @@ export default function OrderForm() {
             </div>
           )}
 
-          {fieldError && (
-            <p className="text-red-500 text-sm mt-2">{fieldError}</p>
-          )}
+          {fieldError && null}
         </div>
 
         {/* Quantity / Notes */}
@@ -419,12 +443,18 @@ export default function OrderForm() {
           </select>
         </div>
 
+        {fieldError && (
+          <p role="alert" className="text-red-600 text-sm font-medium">
+            {fieldError}
+          </p>
+        )}
+
         <button
           type="submit"
           disabled={submitting}
           className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60"
         >
-          {submitting ? 'Submitting...' : 'Place Order'}
+          {submitting ? 'Submitting…' : 'Place Order'}
         </button>
       </form>
     </div>
