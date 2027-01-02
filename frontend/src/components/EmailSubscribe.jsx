@@ -70,12 +70,14 @@ export default function EmailSubscribe({ variant = 'section' }) {
     )
   }
 
-  // section variant
+  // section variant — invitation styling on brand-sage band
   return (
-    <section className="bg-green-50 py-16">
+    <section className="bg-brand-sage py-20">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 className="text-3xl font-bold text-gray-800 mb-2">Stay Updated 🌿</h2>
-        <p className="text-gray-500 mb-8">
+        <h2 className="text-3xl md:text-4xl font-bold text-brand-green mb-3 tracking-tight">
+          Join the Rosy Table 🌿
+        </h2>
+        <p className="text-gray-600 mb-8">
           Get notified about fresh arrivals, seasonal produce, and special offers.
         </p>
         <form onSubmit={handleSubmit}>
@@ -86,7 +88,7 @@ export default function EmailSubscribe({ variant = 'section' }) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-brand-green text-gray-800"
+              className="flex-1 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:border-brand-green text-gray-800 bg-white"
             />
             <input
               type="email"
@@ -94,12 +96,12 @@ export default function EmailSubscribe({ variant = 'section' }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="flex-1 px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:border-brand-green text-gray-800"
+              className="flex-1 px-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:border-brand-green text-gray-800 bg-white"
             />
             <button
               type="submit"
               disabled={loading}
-              className="px-8 py-3 bg-brand-green text-white font-semibold rounded-lg hover:bg-green-700 transition-colors disabled:opacity-60"
+              className="px-8 py-3 bg-brand-green text-white font-semibold rounded-full hover:bg-brand-fresh transition-colors disabled:opacity-60"
             >
               {loading ? 'Subscribing...' : 'Subscribe'}
             </button>

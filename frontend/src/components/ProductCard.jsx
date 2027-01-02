@@ -7,9 +7,9 @@ export default function ProductCard({ product }) {
   const imageUrl = product.image_url || null
 
   return (
-    <div className="bg-white rounded-xl shadow-md hover:shadow-lg transition-shadow duration-200 overflow-hidden flex flex-col">
+    <div className="bg-white rounded-2xl border border-black/5 shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 overflow-hidden flex flex-col">
       {/* Image */}
-      <div className="h-48 bg-gray-100 flex items-center justify-center overflow-hidden">
+      <div className="h-52 bg-gray-100 flex items-center justify-center overflow-hidden">
         {imageUrl ? (
           <img
             src={imageUrl}
@@ -40,7 +40,7 @@ export default function ProductCard({ product }) {
           </p>
           <Link
             to={`/order?product=${encodeURIComponent(product.name)}`}
-            className="block w-full text-center bg-brand-green text-white rounded-lg px-4 py-2 font-medium hover:bg-green-700 transition-colors"
+            className="block w-full text-center bg-brand-green text-white rounded-xl px-4 py-2 font-medium hover:bg-brand-fresh transition-colors"
           >
             Order
           </Link>

@@ -8,10 +8,12 @@ export default {
     extend: {
       colors: {
         brand: {
-          green: '#2d6a4f',
-          brown: '#a0522d',
-          cream: '#fdf6ec',
-          gold: '#e9c46a',
+          green: '#173F2B',
+          fresh: '#4D8B55',
+          cream: '#FAF9F5',
+          gold: '#D5A84B',
+          sage: '#E8EFE4',
+          brown: '#8C5A2B',
         },
       },
       fontFamily: {

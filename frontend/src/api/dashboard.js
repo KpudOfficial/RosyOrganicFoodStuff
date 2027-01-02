@@ -67,6 +67,14 @@ export function updateSiteSettings(formData) {
   return dashApi.patch('/api/dashboard/site-settings/', formData)
 }
 
+export function createHomeImage(formData) {
+  return dashApi.post('/api/dashboard/home-images/', formData)
+}
+
+export function deleteHomeImage(id) {
+  return dashApi.delete(`/api/dashboard/home-images/${id}/`)
+}
+
 export function getSubscribers() {
   return dashApi.get('/api/dashboard/subscribers/')
 }
