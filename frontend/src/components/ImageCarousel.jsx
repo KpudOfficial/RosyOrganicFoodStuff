@@ -9,13 +9,18 @@ export default function ImageCarousel({ images = [], intervalMs = 6000, classNam
     setActiveIndex((prev) => (prev + 1) % images.length)
   }, [images.length])
 
-  useEffect(() => {
-    if (images.length < 2) return
+  const startTimer = useCallback(() => {
+    clearInterval(timerRef.current)
     timerRef.current = setInterval(() => {
       if (!isPausedRef.current) advance()
     }, intervalMs)
+  }, [advance, intervalMs])
+
+  useEffect(() => {
+    if (images.length < 2) return
+    startTimer()
     return () => clearInterval(timerRef.current)
-  }, [advance, images.length, intervalMs])
+  }, [startTimer, images.length])
 
   if (images.length === 0) return null
 
@@ -31,14 +36,17 @@ export default function ImageCarousel({ images = [], intervalMs = 6000, classNam
 
   function goTo(index) {
     setActiveIndex(index)
+    startTimer()
   }
 
   function goPrev() {
     setActiveIndex((prev) => (prev - 1 + images.length) % images.length)
+    startTimer()
   }
 
   function goNext() {
     setActiveIndex((prev) => (prev + 1) % images.length)
+    startTimer()
   }
 
   return (
