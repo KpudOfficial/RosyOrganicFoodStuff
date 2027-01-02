@@ -405,19 +405,22 @@ def main():
         )
 
         # 9d. Blank-string source parts never blank a stored file name.
-        stored_file_name = file_name
+        # Normalize None and '' as equivalent: Django FileField returns ''
+        # from values_list() for a NULL column, but the in-memory value from
+        # a failed upload is None.  Both mean "no file stored".
+        stored_file_name = file_name or ''
         response = call('patch', video_patch_url, data={'embed_url': ''}, format='multipart')
         file_name, embed_url = video_row_values()
         report(
             f'PATCH dashboard video {probe_video.pk} blank embed_url keeps stored file name',
-            response.status_code == 200 and file_name == stored_file_name,
+            response.status_code == 200 and (file_name or '') == stored_file_name,
             status_detail(response) + f' row_video_file={file_name!r}',
         )
         response = call('patch', video_patch_url, data={'video_file': '', 'thumbnail': ''}, format='multipart')
         file_name, embed_url = video_row_values()
         report(
             f'PATCH dashboard video {probe_video.pk} blank video_file/thumbnail parts keep stored file name',
-            response.status_code == 200 and file_name == stored_file_name,
+            response.status_code == 200 and (file_name or '') == stored_file_name,
             status_detail(response) + f' row_video_file={file_name!r}',
         )
 
