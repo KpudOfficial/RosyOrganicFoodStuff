@@ -42,7 +42,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile  # noqa: E402
 from rest_framework.authtoken.models import Token  # noqa: E402
 from rest_framework.test import APIClient  # noqa: E402
 
-from store.models import Product, SiteSettings, Video  # noqa: E402
+from store.models import Product, SiteSettings, Video, HomePageImage  # noqa: E402
 
 try:
     from PIL import Image
@@ -227,6 +227,7 @@ def main():
 
     created_product_pks = []
     created_video_pks = []
+    created_home_image_pks = []
 
     png = png_bytes()
 
@@ -578,6 +579,99 @@ def main():
         else:
             print('SKIP GET /tiktok.png — synced SPA artifact not present (regenerated at ship time)')
 
+        # 12b. Home-images: create hero and story slots, verify public GET, delete.
+        home_pks_before = set(HomePageImage.objects.values_list('pk', flat=True))
+
+        # POST hero image.
+        response = call('post', '/api/dashboard/home-images/', data={
+            'slot': 'hero',
+            'image': SimpleUploadedFile('probe_home_hero.png', png, content_type='image/png'),
+        }, format='multipart')
+        if CLOUDINARY_MODE:
+            hero_ok = cloudinary_upload_ok(response, 201)
+        else:
+            hero_ok = (
+                response.status_code == 201
+                and response.data.get('image_url')
+                and '/media/home/' in response.data.get('image_url', '')
+            )
+        report(
+            'POST dashboard home-images hero'
+            f" ({'cloudinary' if CLOUDINARY_MODE else 'filesystem'} mode)",
+            hero_ok,
+            status_detail(response),
+        )
+        if response.status_code == 201:
+            created_pk = response.data.get('id')
+            if created_pk:
+                created_home_image_pks.append(created_pk)
+        created_hero_pk = created_home_image_pks[-1] if created_home_image_pks else None
+
+        # POST story image.
+        response = call('post', '/api/dashboard/home-images/', data={
+            'slot': 'story',
+            'image': SimpleUploadedFile('probe_home_story.png', png, content_type='image/png'),
+        }, format='multipart')
+        if CLOUDINARY_MODE:
+            story_ok = cloudinary_upload_ok(response, 201)
+        else:
+            story_ok = (
+                response.status_code == 201
+                and response.data.get('image_url')
+                and '/media/home/' in response.data.get('image_url', '')
+            )
+        report(
+            'POST dashboard home-images story'
+            f" ({'cloudinary' if CLOUDINARY_MODE else 'filesystem'} mode)",
+            story_ok,
+            status_detail(response),
+        )
+        if response.status_code == 201:
+            created_pk = response.data.get('id')
+            if created_pk:
+                created_home_image_pks.append(created_pk)
+
+        # GET public endpoint.
+        response = call('get', '/api/home-images/')
+        home_data = response.data if response.status_code == 200 else {}
+        hi = home_data.get('home_images', {})
+        hero_list = hi.get('hero', [])
+        story_list = hi.get('story', [])
+        either_created = bool(created_home_image_pks)
+        if either_created and created_hero_pk:
+            hero_entry = next((e for e in hero_list if e.get('id') == created_hero_pk), None)
+            hero_image_url_ok = bool(hero_entry and hero_entry.get('image_url'))
+        else:
+            hero_image_url_ok = True  # nothing created to verify
+        report(
+            'GET /api/home-images/ structure and hero image_url',
+            response.status_code == 200
+            and isinstance(hi, dict)
+            and isinstance(hero_list, list)
+            and isinstance(story_list, list)
+            and hero_image_url_ok,
+            status_detail(response),
+        )
+
+        # DELETE the hero image if one was created.
+        if created_hero_pk:
+            response = call('delete', f'/api/dashboard/home-images/{created_hero_pk}/')
+            report(
+                f'DELETE dashboard home-images/{created_hero_pk}/ returns 204',
+                response.status_code == 204,
+                status_detail(response),
+            )
+            # Confirm gone from a fresh GET.
+            response = call('get', '/api/home-images/')
+            fresh_hero = (response.data or {}).get('home_images', {}).get('hero', [])
+            report(
+                f'Deleted home image pk={created_hero_pk} absent from fresh GET',
+                all(e.get('id') != created_hero_pk for e in fresh_hero),
+                f'hero_list={[e.get("id") for e in fresh_hero]!r}',
+            )
+            # Remove from cleanup list since already deleted.
+            created_home_image_pks.remove(created_hero_pk)
+
         # 13. Logout semantics: fresh token revokes cleanly, replay is rejected.
         Token.objects.filter(user=user).delete()
         fresh_token = Token.objects.create(user=user)
@@ -634,6 +728,12 @@ def main():
             probe_video.delete()
         except Exception as exc:  # storage.delete may hit the network
             print(f'CLEANUP failed to delete probe video row: {exc}')
+        for pk in created_home_image_pks:
+            if pk:
+                try:
+                    HomePageImage.objects.filter(pk=pk).delete()
+                except Exception as exc:  # storage.delete may hit the network
+                    print(f'CLEANUP failed to delete probe home image {pk}: {exc}')
         Token.objects.filter(user=user).delete()
         user_model.objects.filter(pk=user.pk).delete()
         cleanup_media_files(media_before)

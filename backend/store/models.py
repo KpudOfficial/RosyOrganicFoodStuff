@@ -133,3 +133,20 @@ class Subscriber(models.Model):
     class Meta:
         ordering = ['-subscribed_at']
         verbose_name_plural = 'Subscribers'
+
+
+class HomePageImage(models.Model):
+    SLOT_CHOICES = [('hero', 'Hero'), ('story', 'Story')]
+
+    slot = models.CharField(max_length=10, choices=SLOT_CHOICES)
+    image = models.ImageField(upload_to='home/')
+    sort = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['slot', 'sort', '-created_at']
+        verbose_name = 'Homepage Image'
+        verbose_name_plural = 'Homepage Images'
+
+    def __str__(self):
+        return f'{self.get_slot_display()} image ({self.pk})'

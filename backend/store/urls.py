@@ -18,6 +18,9 @@ from .views import (
     SiteSettingsUpdateView,
     SubscribeView,
     SubscriberListView,
+    HomeImagesPublicView,
+    HomeImageDashboardCreateView,
+    HomeImageDashboardDeleteView,
 )
 
 urlpatterns = [
@@ -29,6 +32,7 @@ urlpatterns = [
     path('site-settings/', SiteSettingsView.as_view(), name='site-settings'),
     path('videos/', VideoListView.as_view(), name='video-list'),
     path('subscribe/', SubscribeView.as_view(), name='subscribe'),
+    path('home-images/', HomeImagesPublicView.as_view(), name='home-images'),
     # Auth
     path('auth/login/', LoginView.as_view(), name='auth-login'),
     path('auth/logout/', LogoutView.as_view(), name='auth-logout'),
@@ -42,4 +46,6 @@ urlpatterns = [
     path('dashboard/videos/<int:pk>/', VideoDashboardDetailView.as_view(), name='dashboard-video-detail'),
     path('dashboard/site-settings/', SiteSettingsUpdateView.as_view(), name='dashboard-site-settings'),
     path('dashboard/subscribers/', SubscriberListView.as_view(), name='dashboard-subscriber-list'),
+    path('dashboard/home-images/', HomeImageDashboardCreateView.as_view(), name='dashboard-home-image-list'),
+    path('dashboard/home-images/<int:pk>/', HomeImageDashboardDeleteView.as_view(), name='dashboard-home-image-detail'),
 ]

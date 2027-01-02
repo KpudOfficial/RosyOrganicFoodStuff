@@ -67,6 +67,8 @@ PROBES = [
     ('/robots.txt', 200, None),
     ('/sitemap.xml', 200, None),
     ('/api/no-such-path/', 404, None),
+    ('/api/home-images/', 200, 'home_images'),
+    ('/api/dashboard/home-images/', 401, None),
 ]
 
 

@@ -13,7 +13,7 @@ from rest_framework.response import Response
 from rest_framework import status as drf_status
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authtoken.models import Token
-from .models import Category, Product, Order, SiteSettings, Video, Subscriber
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber, HomePageImage
 from .serializers import (
     CategorySerializer,
     ProductSerializer,
@@ -24,6 +24,8 @@ from .serializers import (
     ProductWriteSerializer,
     VideoWriteSerializer,
     SubscriberSerializer,
+    HomePageImageSerializer,
+    HomePageImageWriteSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -321,3 +323,50 @@ class SubscriberListView(APIView):
         qs = Subscriber.objects.all().order_by('-subscribed_at')
         serializer = SubscriberSerializer(qs, many=True)
         return Response(serializer.data)
+
+
+class HomeImagesPublicView(APIView):
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response({
+            'home_images': {
+                'hero': HomePageImageSerializer(
+                    HomePageImage.objects.filter(slot='hero'),
+                    many=True,
+                    context={'request': request},
+                ).data,
+                'story': HomePageImageSerializer(
+                    HomePageImage.objects.filter(slot='story'),
+                    many=True,
+                    context={'request': request},
+                ).data,
+            }
+        })
+
+
+class HomeImageDashboardCreateView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = HomePageImageWriteSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            try:
+                instance = serializer.save()
+            except Exception:
+                logger.exception('Dashboard save failed for %s', request.path)
+                return Response(
+                    {'non_field_errors': ['Save failed — the media upload was rejected (uploads go to Cloudinary: verify the CLOUDINARY_URL env var on Render). Retry, or save without the file and re-add it from the admin.']},
+                    status=drf_status.HTTP_400_BAD_REQUEST,
+                )
+            read_serializer = HomePageImageSerializer(instance, context={'request': request})
+            return Response(read_serializer.data, status=drf_status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=drf_status.HTTP_400_BAD_REQUEST)
+
+
+class HomeImageDashboardDeleteView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, pk):
+        get_object_or_404(HomePageImage, pk=pk).delete()
+        return Response(status=drf_status.HTTP_204_NO_CONTENT)

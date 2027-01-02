@@ -3,7 +3,7 @@ from django.contrib.admin.sites import NotRegistered
 from django.utils.html import format_html
 from rest_framework.authtoken.models import Token, TokenProxy
 from solo.admin import SingletonModelAdmin
-from .models import Category, Product, Order, SiteSettings, Video, Subscriber
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber, HomePageImage
 
 admin.site.site_header = 'Rosy Organic Foodstuff Admin'
 admin.site.site_title = 'Rosy Organic Admin'
@@ -182,3 +182,28 @@ class SubscriberAdmin(admin.ModelAdmin):
         return format_html(
             '<span style="color:#fff;background:#6b7280;padding:1px 8px;border-radius:999px">○ Inactive</span>'
         )
+
+
+@admin.register(HomePageImage)
+class HomePageImageAdmin(admin.ModelAdmin):
+    list_display = ['thumbnail', 'slot_display', 'sort', 'created_at']
+    list_display_links = ['slot_display']
+    list_filter = ['slot']
+
+    fieldsets = [
+        ('Identity', {'fields': ['slot', 'sort']}),
+        ('Media', {'fields': ['image']}),
+    ]
+
+    @admin.display(description='Photo')
+    def thumbnail(self, obj):
+        if obj.image:
+            return format_html(
+                '<img src="{}" height="48" style="object-fit:cover;border-radius:4px"/>',
+                obj.image.url,
+            )
+        return '—'
+
+    @admin.display(description='Slot')
+    def slot_display(self, obj):
+        return obj.get_slot_display()

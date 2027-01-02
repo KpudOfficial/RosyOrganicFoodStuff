@@ -1,7 +1,7 @@
 from rest_framework import serializers
 from rest_framework.validators import UniqueValidator
 from .media_urls import resolve_media_url
-from .models import Category, Product, Order, SiteSettings, Video, Subscriber
+from .models import Category, Product, Order, SiteSettings, Video, Subscriber, HomePageImage
 
 
 class BlankableFileField(serializers.FileField):
@@ -160,3 +160,22 @@ class SubscriberSerializer(serializers.ModelSerializer):
         model = Subscriber
         fields = ['id', 'name', 'email', 'subscribed_at', 'active']
         read_only_fields = ['id', 'subscribed_at', 'active']
+
+
+class HomePageImageSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = HomePageImage
+        fields = ['id', 'slot', 'sort', 'created_at', 'image_url']
+
+    def get_image_url(self, obj):
+        return resolve_media_url(obj.image, self.context.get('request'))
+
+
+class HomePageImageWriteSerializer(serializers.ModelSerializer):
+    image = BlankableImageField(required=True)
+
+    class Meta:
+        model = HomePageImage
+        fields = ['slot', 'image', 'sort']
